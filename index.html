@@ -4,343 +4,577 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#f3f5fb">
+<meta name="theme-color" content="#faf6f8">
 <script>
   // Apply the saved theme before the page paints (light by default).
   (function () { var t = 'light'; try { t = localStorage.getItem('cvp-theme') || 'light'; } catch (_) {}
     document.documentElement.dataset.theme = t;
-    document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0a0d16' : '#f3f5fb'; })();
+    document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0c0910' : '#faf6f8'; })();
 </script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
-<title>Couple Player</title>
+<title>VS Player · Vishal &amp; Shristi</title>
 <style>
-  /* Themes: light is the default, dark is opt-in (toggle in the top bar). Red + blue brand colours. */
-  :root { --red:#e11d48; --blue:#2563eb; --accent:var(--red); --accent2:var(--blue); --grad:linear-gradient(135deg,#e11d48 0%,#2563eb 100%);
-    --glow:rgba(225,29,72,.16); --glow2:rgba(37,99,235,.14); --ok:#16a34a; --warn:#d97706; --r:18px; --tap:48px;
-    --bg:#f3f5fb; --card:rgba(255,255,255,.82); --card-solid:#ffffff; --line:rgba(15,23,42,.08); --line2:rgba(15,23,42,.14);
-    --fg:#0f172a; --muted:#5b6478; --soft:rgba(15,23,42,.05); --input:#ffffff; --hover:rgba(37,99,235,.08); --current:rgba(225,29,72,.10);
-    --bubble:#e8ecf4; --hero-sub:#334155; --nav:rgba(255,255,255,.86); --shadow:rgba(15,23,42,.14); --scrim:rgba(15,23,42,.45); color-scheme:light; }
-  html[data-theme=dark] { --red:#f43f5e; --blue:#3b82f6; --grad:linear-gradient(135deg,#f43f5e 0%,#3b82f6 100%);
-    --glow:rgba(244,63,94,.28); --glow2:rgba(59,130,246,.22); --ok:#3ecf8e; --warn:#f5b84b;
-    --bg:#0a0d16; --card:rgba(255,255,255,.045); --card-solid:#141826; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
-    --fg:#f2f4f9; --muted:#9aa3b8; --soft:rgba(255,255,255,.06); --input:rgba(0,0,0,.35); --hover:rgba(255,255,255,.06); --current:rgba(244,63,94,.18);
-    --bubble:#232a3b; --hero-sub:#d3d8e4; --nav:rgba(18,22,34,.84); --shadow:rgba(0,0,0,.5); --scrim:rgba(0,0,0,.6); color-scheme:dark; }
+  /* Warm couple palette: light rose-alabaster by default, velvet cinema dark with one tap. */
+  :root {
+    --red:#e11d48; --plum:#be185d; --violet:#9333ea;
+    --accent:var(--red); --accent2:var(--plum);
+    --grad:linear-gradient(135deg,#e11d48 0%,#be185d 55%,#9333ea 100%);
+    --glow:rgba(225,29,72,.16); --glow2:rgba(147,51,234,.11);
+    --ok:#16a34a; --warn:#d97706; --r:22px; --tap:48px;
+    --bg:#faf6f8; --card:rgba(255,255,255,.88); --card-solid:#ffffff;
+    --line:rgba(120,30,65,.09); --line2:rgba(120,30,65,.16);
+    --fg:#1e141b; --muted:#6f5d69; --soft:rgba(190,24,93,.06);
+    --input:#ffffff; --hover:rgba(225,29,72,.07); --current:rgba(225,29,72,.11);
+    --bubble:#f1e8ed; --hero-sub:#4a3944; --nav:rgba(255,255,255,.9);
+    --shadow:rgba(45,12,28,.12); --scrim:rgba(26,12,20,.48);
+    color-scheme:light;
+  }
+  html[data-theme=dark] {
+    --red:#fb4b6e; --plum:#ec4899; --violet:#a855f7;
+    --grad:linear-gradient(135deg,#f43f5e 0%,#db2777 55%,#9333ea 100%);
+    --glow:rgba(244,63,94,.24); --glow2:rgba(168,85,247,.16);
+    --ok:#3ecf8e; --warn:#f5b84b;
+    --bg:#0c0910; --card:rgba(255,255,255,.045); --card-solid:#17121e;
+    --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.15);
+    --fg:#f7f1f5; --muted:#aa98a5; --soft:rgba(255,255,255,.06);
+    --input:rgba(0,0,0,.35); --hover:rgba(255,255,255,.07); --current:rgba(244,63,94,.18);
+    --bubble:#261e2f; --hero-sub:#ded2da; --nav:rgba(20,15,26,.88);
+    --shadow:rgba(0,0,0,.55); --scrim:rgba(0,0,0,.65);
+    color-scheme:dark;
+  }
+
   * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
   html { background:var(--bg); }
-  body { margin:0; padding-bottom:80px; color:var(--fg); font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased;
-    background:radial-gradient(1200px 600px at 10% -10%,var(--glow),transparent 60%),radial-gradient(900px 500px at 110% 0%,var(--glow2),transparent 60%),var(--bg); transition:background-color .25s, color .25s; background-attachment:fixed; min-height:100vh; }
-  main { max-width:860px; margin:0 auto; padding:16px; padding-top:max(16px, env(safe-area-inset-top)); }
-  .topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:4px 0 10px; }
+  body {
+    margin:0; padding-bottom:84px; color:var(--fg);
+    font:16px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    background:
+      radial-gradient(1000px 560px at 5% -10%,var(--glow),transparent 62%),
+      radial-gradient(850px 500px at 105% 0%,var(--glow2),transparent 60%),
+      var(--bg);
+    background-attachment:fixed; min-height:100vh;
+    transition:background-color .25s, color .25s;
+  }
+  main { max-width:820px; margin:0 auto; padding:16px; padding-top:max(16px, env(safe-area-inset-top)); }
+
+  /* ---- top bar ---- */
+  .topbar { display:flex; align-items:center; justify-content:space-between; gap:10px; margin:2px 0 14px; }
   .brand { display:flex; align-items:center; gap:10px; min-width:0; }
-  .brand-logo { width:36px; height:36px; border-radius:11px; background:var(--grad); display:grid; place-items:center; font-size:1.1rem; color:#fff; box-shadow:0 6px 18px var(--glow); flex:none; }
-  h1 { font-size:1.3rem; font-weight:800; letter-spacing:-.02em; margin:0; white-space:nowrap; }
-  .sub { color:var(--muted); margin:0 0 16px; font-size:.92rem; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:var(--r); padding:16px; margin-bottom:12px; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px); }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  button, .btn { background:var(--grad); color:#fff; border:0; border-radius:14px; padding:12px 18px; min-height:var(--tap); font:600 1rem/1.2 inherit; cursor:pointer;
-    display:inline-flex; align-items:center; justify-content:center; gap:6px; box-shadow:0 6px 18px var(--glow); transition:transform .12s ease, filter .15s ease, box-shadow .15s ease; }
-  button:hover, .btn:hover { filter:brightness(1.08); }
-  button:active, .btn:active { transform:scale(.97); }
-  button.ghost { background:var(--soft); border:1px solid var(--line2); color:var(--fg); box-shadow:none; }
-  button.wide { width:100%; font-size:1.05rem; }
-  button:disabled { opacity:.45; cursor:default; }
-  input[type=text] { flex:1; min-width:120px; min-height:var(--tap); background:var(--input); color:var(--fg); border:1px solid var(--line2); border-radius:14px; padding:10px 14px; font-size:1rem; text-transform:uppercase; letter-spacing:.15em; outline:none; transition:border-color .15s, box-shadow .15s; }
-  input[type=text].pass { text-transform:none; letter-spacing:.02em; }
-  input[type=text]:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
-  input[type=file] { color:var(--muted); max-width:100%; }
-  .code { font:800 1.7rem ui-monospace,Menlo,monospace; letter-spacing:.18em; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .status { display:flex; align-items:center; gap:8px; font-size:.95rem; }
-  .pill { background:var(--soft); border:1px solid var(--line); border-radius:999px; padding:6px 12px; font-size:.82rem; font-weight:600; white-space:nowrap; max-width:55vw; overflow:hidden; text-overflow:ellipsis; }
+  .brand-logo {
+    width:38px; height:38px; border-radius:13px; background:var(--grad);
+    display:grid; place-items:center; font-size:1.1rem; color:#fff;
+    box-shadow:0 8px 20px var(--glow); flex:none;
+  }
+  .brand-text { min-width:0; }
+  h1 { font-size:1.22rem; font-weight:800; letter-spacing:-.02em; margin:0; line-height:1.15; white-space:nowrap; }
+  .brand-sub { font-size:.76rem; color:var(--muted); font-weight:600; letter-spacing:.02em; }
+  .top-right { display:flex; align-items:center; gap:7px; min-width:0; flex:none; }
+  .pill {
+    display:flex; align-items:center; gap:7px;
+    background:var(--card); border:1px solid var(--line2); border-radius:999px;
+    padding:7px 12px; font-size:.82rem; font-weight:600;
+    white-space:nowrap; max-width:46vw; overflow:hidden; text-overflow:ellipsis;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+  }
   .pill #statusText { overflow:hidden; text-overflow:ellipsis; }
-  .dot { width:9px; height:9px; border-radius:50%; background:#555; flex:none; }
-  .dot.ok { background:var(--ok); box-shadow:0 0 0 4px rgba(62,207,142,.18); } .dot.wait { background:var(--warn); box-shadow:0 0 0 4px rgba(245,184,75,.18); }
-  video { width:100%; max-height:70vh; background:#000; border-radius:var(--r); display:block; }
-  .stage { position:relative; }
-  .overlay { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.6); border-radius:var(--r); backdrop-filter:blur(4px); }
-  .overlay.show { display:flex; }
-  .small { font-size:.85rem; color:var(--muted); }
+  .dot { width:8px; height:8px; border-radius:50%; background:var(--muted); flex:none; opacity:.55; }
+  .dot.ok { background:var(--ok); opacity:1; box-shadow:0 0 0 4px rgba(22,163,74,.18); }
+  .dot.wait { background:var(--warn); opacity:1; box-shadow:0 0 0 4px rgba(217,119,6,.18); }
+  .icon-pill {
+    width:38px; height:38px; min-height:38px; padding:0; border-radius:50%;
+    font-size:1rem; font-weight:700; flex:none;
+    background:var(--card); border:1px solid var(--line2); color:var(--fg); box-shadow:none;
+  }
+  .icon-pill:hover { background:var(--hover); filter:none; }
+
+  /* ---- cards & controls ---- */
+  .card {
+    background:var(--card); border:1px solid var(--line); border-radius:var(--r);
+    padding:18px; margin-bottom:12px;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 10px 30px -18px var(--shadow);
+  }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button, .btn {
+    background:var(--grad); color:#fff; border:0; border-radius:14px;
+    padding:12px 18px; min-height:var(--tap); font:600 .98rem/1.2 inherit; cursor:pointer;
+    display:inline-flex; align-items:center; justify-content:center; gap:7px;
+    box-shadow:0 8px 20px var(--glow);
+    transition:transform .12s ease, filter .15s ease, box-shadow .15s ease;
+  }
+  button:hover, .btn:hover { filter:brightness(1.06); }
+  button:active, .btn:active { transform:scale(.97); }
+  button.ghost, .btn.ghost { background:var(--soft); border:1px solid var(--line2); color:var(--fg); box-shadow:none; }
+  button.ghost:hover, .btn.ghost:hover { background:var(--hover); filter:none; }
+  button.wide { width:100%; font-size:1.05rem; }
+  button.sm { min-height:36px; padding:7px 13px; font-size:.86rem; border-radius:999px; }
+  button:disabled { opacity:.45; cursor:default; }
+  input[type=text] {
+    flex:1; min-width:0; min-height:var(--tap);
+    background:var(--input); color:var(--fg); border:1px solid var(--line2);
+    border-radius:14px; padding:10px 14px; font-size:1rem; outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  input[type=text]:focus { border-color:var(--accent); box-shadow:0 0 0 3px var(--glow); }
+  #codeInput { text-transform:uppercase; letter-spacing:.26em; font-weight:700; text-align:center; }
+  input[type=file] { color:var(--muted); max-width:100%; }
+  .small { font-size:.86rem; color:var(--muted); }
   .hint { margin-bottom:10px; }
   .warn { color:var(--warn); }
   .hidden { display:none !important; }
-  .or { display:flex; align-items:center; gap:10px; margin:14px 0 10px; color:var(--muted); font-size:.82rem; }
+
+  /* ---- identity & room setup ---- */
+  .who-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; flex-wrap:wrap; }
+  .who-label { font-size:.88rem; font-weight:600; color:var(--muted); }
+  .who-switch { display:inline-flex; gap:4px; padding:4px; border-radius:999px; background:var(--soft); border:1px solid var(--line); }
+  .who-btn {
+    min-height:36px; padding:6px 16px; border-radius:999px; font-size:.9rem; font-weight:700;
+    background:transparent; color:var(--muted); box-shadow:none;
+  }
+  .who-btn.on { background:var(--grad); color:#fff; box-shadow:0 4px 12px var(--glow); }
+  .or { display:flex; align-items:center; gap:10px; margin:14px 0 12px; color:var(--muted); font-size:.82rem; }
   .or::before, .or::after { content:""; flex:1; height:1px; background:var(--line2); }
-  .join-row input { letter-spacing:.3em; font-weight:700; }
+  .join-row { display:flex; gap:8px; }
+  .join-row button { flex:none; min-width:88px; }
+  .code { font:800 1.75rem ui-monospace,Menlo,monospace; letter-spacing:.2em; background:var(--grad); -webkit-background-clip:text; background-clip:text; color:transparent; }
   .room-head { display:flex; align-items:center; justify-content:space-between; gap:10px; }
   details.more { margin-top:12px; }
   details summary { cursor:pointer; color:var(--muted); font-size:.85rem; list-style:none; }
   details summary::-webkit-details-marker { display:none; }
   details summary::before { content:"›"; display:inline-block; margin-right:6px; transition:transform .15s; }
   details[open] > summary::before { transform:rotate(90deg); }
-  .hero { background:linear-gradient(135deg,var(--glow),var(--glow2) 60%,var(--soft)); border:1px solid var(--line2); border-radius:22px; padding:18px; margin-bottom:12px; }
-  .hero-kicker { font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:600; }
-  .hero-title { font-size:clamp(1.4rem, 5vw, 2.1rem); font-weight:800; line-height:1.15; margin:6px 0 4px; word-break:break-word; }
-  .hero-sub { color:var(--hero-sub); font-size:.98rem; }
+
+  .invite-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
+  .invite-row > * { padding:10px 6px; font-size:.9rem; min-height:44px; white-space:nowrap; text-decoration:none; box-shadow:none; }
+  .btn.wa { background:#22c55e; color:#fff; }
+  .qr-box { display:flex; align-items:center; gap:14px; margin-top:12px; }
+  .qr-img { background:#fff; padding:8px; border-radius:14px; line-height:0; flex:none; box-shadow:0 4px 14px var(--shadow); }
+  .qr-img img { width:146px; height:146px; image-rendering:pixelated; }
+
+  /* compact bar shown once connected so the player takes center stage */
+  .conn-bar {
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    padding:10px 14px; margin-bottom:10px; border-radius:16px;
+    background:var(--card); border:1px solid var(--line);
+  }
+  .conn-meta { display:flex; align-items:center; gap:8px; min-width:0; font-size:.9rem; font-weight:600; }
+  .conn-actions { display:flex; align-items:center; gap:6px; }
+
+  /* ---- partner status banner ---- */
+  .hero {
+    background:linear-gradient(135deg,var(--glow),var(--glow2) 65%,var(--card));
+    border:1px solid var(--line2); border-radius:var(--r);
+    padding:16px 18px; margin-bottom:12px;
+    display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;
+  }
+  .hero-main { min-width:0; flex:1 1 240px; }
+  .hero-kicker { font-size:.76rem; letter-spacing:.08em; text-transform:uppercase; color:var(--accent); font-weight:700; }
+  .hero-title { font-size:clamp(1.2rem, 4.2vw, 1.65rem); font-weight:800; line-height:1.18; margin:4px 0 2px; word-break:break-word; }
+  .hero-sub { color:var(--hero-sub); font-size:.92rem; }
   .hero-sub.warn { color:var(--warn); }
-  .pulse { animation:pulse 1.6s ease-in-out infinite; }
-  @keyframes pulse { 50% { opacity:.45; } }
+  #heroBtn { flex:none; }
+  .pulse { animation:pulse 1.7s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity:.5; } }
+
+  /* ---- mode tabs ---- */
+  .modes {
+    display:flex; gap:5px; margin-bottom:12px; padding:5px;
+    background:var(--card); border:1px solid var(--line); border-radius:18px;
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+  }
+  .mode { flex:1; background:transparent; color:var(--muted); box-shadow:none; font-weight:600; padding:10px 6px; border-radius:13px; min-height:44px; }
+  .mode:hover { color:var(--fg); background:var(--soft); filter:none; }
+  .mode.on { background:var(--grad); color:#fff; box-shadow:0 6px 16px var(--glow); }
+  .mode.on:hover { filter:brightness(1.06); }
+
+  /* ---- video & episodes ---- */
+  video { width:100%; max-height:70vh; background:#000; border-radius:18px; display:block; }
+  .stage { position:relative; }
+  .overlay { position:absolute; inset:0; display:none; align-items:center; justify-content:center; background:rgba(10,6,12,.62); border-radius:18px; backdrop-filter:blur(4px); }
+  .overlay.show { display:flex; }
   .pick { display:inline-block; }
   .pick input { display:none; }
-  .eplist { list-style:none; margin:8px 0 0; padding:0; max-height:280px; overflow:auto; }
-  .eplist li button { width:100%; text-align:left; background:transparent; border:0; border-radius:8px; color:var(--fg); padding:8px 10px; font-size:.95rem; display:flex; gap:8px; align-items:center; }
-  .eplist li button:hover { background:var(--hover); }
-  .eplist li.current button { background:var(--current); }
-  .eplist .tag { font:600 .75rem ui-monospace,Menlo,monospace; color:var(--accent); flex:none; }
-  .eplist .who { margin-left:auto; font-size:.75rem; color:var(--muted); flex:none; }
-  .modes { display:flex; gap:4px; margin-bottom:12px; padding:4px; background:var(--soft); border:1px solid var(--line); border-radius:18px; }
-  .mode { flex:1; background:transparent; color:var(--muted); box-shadow:none; font-weight:600; padding:10px 6px; border-radius:14px; }
-  .mode.on { background:var(--grad); color:#fff; box-shadow:0 6px 18px var(--glow); }
-  .yt-stage { aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
-  .yt-stage iframe, .yt-stage #ytPlayer { width:100%; height:100%; display:block; border:0; }
   .pick.outline { background:var(--soft); color:var(--fg); border:1px solid var(--line2); box-shadow:none; }
+  .eplist { list-style:none; margin:10px 0 0; padding:0; max-height:260px; overflow:auto; }
+  .eplist li button {
+    width:100%; text-align:left; background:transparent; border:0; border-radius:10px;
+    color:var(--fg); padding:8px 10px; font-size:.94rem; display:flex; gap:8px; align-items:center;
+    min-height:44px; justify-content:flex-start; box-shadow:none;
+  }
+  .eplist li button:hover { background:var(--hover); filter:none; }
+  .eplist li.current button { background:var(--current); }
+  .eplist .tag { font:700 .75rem ui-monospace,Menlo,monospace; color:var(--accent); flex:none; }
+  .eplist .who { margin-left:auto; font-size:.75rem; color:var(--muted); flex:none; }
+
+  /* ---- youtube & links ---- */
+  .yt-stage { aspect-ratio:16/9; background:#000; border-radius:18px; overflow:hidden; margin-bottom:12px; }
+  .yt-stage iframe, .yt-stage #ytPlayer { width:100%; height:100%; display:block; border:0; }
+  #ytStage:has(> div#ytPlayer:empty) { display:none; }
+  .clip-bar {
+    display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    margin-top:10px; padding:10px 12px; border-radius:14px;
+    background:var(--soft); border:1px solid var(--line2);
+  }
+  .chip { background:var(--soft); border:1px solid var(--line2); color:var(--fg); border-radius:999px; padding:8px 14px; font-size:.88rem; min-height:40px; font-weight:600; box-shadow:none; }
+  .chip:hover { background:var(--hover); filter:none; }
+  .chip.on { background:var(--grad); border-color:transparent; color:#fff; }
+  .ytgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(155px,1fr)); gap:10px; max-height:420px; overflow:auto; padding:2px; }
+  .ytcard {
+    background:var(--card-solid); border:1px solid var(--line); border-radius:14px; padding:0;
+    text-align:left; color:var(--fg); overflow:hidden; display:flex; flex-direction:column;
+    align-items:stretch; justify-content:flex-start; min-height:0; box-shadow:none;
+  }
+  .ytcard:hover { border-color:var(--accent); filter:none; }
+  .ytcard .thumb { position:relative; aspect-ratio:16/9; background:#000; width:100%; }
+  .ytcard img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ytcard .dur { position:absolute; right:6px; bottom:6px; background:rgba(0,0,0,.82); color:#fff; font-size:.72rem; font-weight:600; padding:2px 6px; border-radius:5px; }
+  .ytcard .t { font-size:.84rem; font-weight:600; padding:7px 9px 2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .ytcard .c { font-size:.74rem; color:var(--muted); padding:0 9px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  #liveVideo { width:100%; background:#000; border-radius:18px; display:block; max-height:80vh; }
+  .tapBtn2 { font-size:1.05rem; padding:14px 22px; }
+  #vimeoBox { aspect-ratio:16/9; background:#000; border-radius:18px; overflow:hidden; }
+  #vimeoBox iframe { width:100%; height:100%; border:0; display:block; }
+
   /* ---- music player ---- */
-  .music { position:relative; border-radius:20px; padding:18px 16px 16px; margin-bottom:12px; text-align:center; overflow:hidden;
-    background:linear-gradient(135deg,#e11d48,#2563eb,#7c3aed,#f43f5e); background-size:300% 300%; animation:grad 14s ease infinite; color:#fff; }
+  .music {
+    position:relative; border-radius:24px; padding:20px 16px 18px; margin-bottom:12px;
+    text-align:center; overflow:hidden; color:#fff;
+    background:linear-gradient(135deg,#e11d48,#be185d,#7c3aed,#f43f5e);
+    background-size:300% 300%; animation:grad 14s ease infinite;
+  }
   @keyframes grad { 0%,100% { background-position:0% 50%; } 50% { background-position:100% 50%; } }
-  .music::before { content:""; position:absolute; inset:0; background:rgba(15,10,25,.35); pointer-events:none; }
+  .music::before { content:""; position:absolute; inset:0; background:rgba(16,8,22,.34); pointer-events:none; }
   .music > *:not(.overlay) { position:relative; }
   .music-pick { justify-content:center; }
-  .glass { background:rgba(255,255,255,.18) !important; border:1px solid rgba(255,255,255,.35) !important; color:#fff !important; backdrop-filter:blur(6px); }
+  .glass { background:rgba(255,255,255,.18) !important; border:1px solid rgba(255,255,255,.32) !important; color:#fff !important; backdrop-filter:blur(8px); box-shadow:none !important; }
   .vinyl-wrap { display:flex; justify-content:center; margin:18px 0 12px; }
-  .vinyl { width:min(58vw,220px); aspect-ratio:1; border-radius:50%; display:flex; align-items:center; justify-content:center;
-    background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 4px); box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 0 0 6px #0a0a0a;
-    animation:spin 6s linear infinite; animation-play-state:paused; }
+  .vinyl {
+    width:min(54vw,210px); aspect-ratio:1; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    background:repeating-radial-gradient(circle,#111 0 2px,#1d1822 2px 4px);
+    box-shadow:0 12px 32px rgba(0,0,0,.45), inset 0 0 0 6px #0a0a0a;
+    animation:spin 6s linear infinite; animation-play-state:paused;
+  }
   .music.playing .vinyl { animation-play-state:running; }
   @keyframes spin { to { transform:rotate(360deg); } }
-  .vinyl-label { width:38%; aspect-ratio:1; border-radius:50%; background:radial-gradient(circle,#fff 0 6%,var(--red) 7% 100%); display:flex; align-items:center; justify-content:center; font-size:1.6rem; font-weight:800; color:#fff; }
-  .m-title { font-size:clamp(1.3rem,5vw,1.8rem); font-weight:800; word-break:break-word; }
-  .m-artist { opacity:.85; margin-top:2px; }
-  .eq { display:flex; gap:4px; justify-content:center; align-items:flex-end; height:28px; margin:12px 0 8px; }
+  .vinyl-label {
+    width:38%; aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle,#fff 0 6%,var(--red) 7% 100%);
+    display:flex; align-items:center; justify-content:center; font-size:1.55rem; font-weight:800; color:#fff;
+  }
+  .m-title { font-size:clamp(1.25rem,4.8vw,1.7rem); font-weight:800; word-break:break-word; }
+  .m-artist { opacity:.86; margin-top:2px; font-size:.95rem; }
+  .glass-note { color:#fff; opacity:.9; margin:8px auto 0; max-width:340px; }
+  .eq { display:flex; gap:4px; justify-content:center; align-items:flex-end; height:26px; margin:12px 0 8px; }
   .eq i { width:5px; height:6px; border-radius:3px; background:#fff; opacity:.9; }
   .music.playing .eq i { animation:bounce 0.9s ease-in-out infinite; }
   .eq i:nth-child(2n) { animation-delay:.15s !important; } .eq i:nth-child(3n) { animation-delay:.3s !important; } .eq i:nth-child(4n) { animation-delay:.45s !important; }
-  @keyframes bounce { 0%,100% { height:6px; } 50% { height:26px; } }
+  @keyframes bounce { 0%,100% { height:6px; } 50% { height:24px; } }
   .m-progress { display:flex; align-items:center; gap:8px; font:.8rem ui-monospace,Menlo,monospace; }
   .m-progress input { flex:1; accent-color:#fff; }
   .m-controls { display:flex; justify-content:center; align-items:center; gap:18px; margin-top:10px; }
-  .m-controls button { background:rgba(255,255,255,.18); border-radius:50%; width:48px; height:48px; padding:0; font-size:1.2rem; color:#fff; }
-  .m-controls .m-big { width:68px; height:68px; font-size:1.7rem; background:#fff; color:var(--red); box-shadow:0 6px 20px rgba(0,0,0,.3); }
-  .songlist { text-align:left; margin-top:14px; background:rgba(0,0,0,.25); border-radius:12px; padding:4px; }
+  .m-controls button { background:rgba(255,255,255,.18); border-radius:50%; width:48px; height:48px; padding:0; font-size:1.2rem; color:#fff; box-shadow:none; }
+  .m-controls .m-big { width:66px; height:66px; font-size:1.65rem; background:#fff; color:var(--red); box-shadow:0 6px 20px rgba(0,0,0,.3); }
+  .songlist { text-align:left; margin-top:14px; background:rgba(0,0,0,.24); border-radius:14px; padding:6px; }
+  .songlist li button { color:#fff; }
   .songlist li button:hover { background:rgba(255,255,255,.12); }
   .songlist li.current button { background:rgba(255,255,255,.22); }
-  .songlist .tag, .songlist .who { color:#e6ecff; }
-  /* ---- popup, toast, hearts ---- */
-  .modal { position:fixed; inset:0; background:var(--scrim); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50; }
-  .modal-card { background:var(--card-solid); border:1px solid var(--line2); box-shadow:0 20px 50px var(--shadow); border-radius:18px; padding:22px 18px; max-width:420px; width:100%; text-align:center; animation:pop .25s ease-out; }
-  @keyframes pop { from { transform:scale(.9); opacity:0; } }
-  .modal-emoji { font-size:2.6rem; }
-  .modal-card h2 { margin:8px 0 6px; font-size:1.3rem; }
-  .modal-card p { color:var(--hero-sub); margin:0 0 16px; }
-  .modal-btns { display:flex; flex-direction:column; gap:8px; }
-  .toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); background:var(--card-solid); border:1px solid var(--line2); color:var(--fg); padding:12px 16px; border-radius:12px; z-index:40; max-width:calc(100% - 32px); box-shadow:0 8px 24px var(--shadow); }
+  .songlist .tag, .songlist .who { color:#ffe4ec; }
+
+  /* ---- toast, hearts, chat ---- */
+  .toast {
+    position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
+    background:var(--card-solid); border:1px solid var(--line2); color:var(--fg);
+    padding:11px 18px; border-radius:999px; z-index:45; max-width:calc(100% - 32px);
+    box-shadow:0 10px 28px var(--shadow); font-size:.92rem; font-weight:600; text-align:center;
+  }
   .hearts { position:fixed; inset:0; pointer-events:none; z-index:60; overflow:hidden; }
   .hearts span { position:absolute; bottom:-40px; font-size:28px; animation:floatUp 2.6s ease-in forwards; }
   @keyframes floatUp { to { transform:translateY(-110vh) rotate(25deg); opacity:0; } }
-  .chip { background:var(--soft); border:1px solid var(--line2); color:var(--fg); border-radius:999px; padding:8px 12px; font-size:.9rem; }
-  .chip.on { background:var(--grad); border-color:transparent; color:#fff; }
-  .ytgrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:10px; max-height:420px; overflow:auto; padding:2px; }
-  .ytcard { background:var(--card-solid); border:1px solid var(--line); border-radius:10px; padding:0; text-align:left; color:var(--fg); overflow:hidden; display:flex; flex-direction:column; }
-  .ytcard:hover { border-color:var(--accent); }
-  .ytcard .thumb { position:relative; aspect-ratio:16/9; background:#000; }
-  .ytcard img { width:100%; height:100%; object-fit:cover; display:block; }
-  .ytcard .dur { position:absolute; right:6px; bottom:6px; background:rgba(0,0,0,.8); font-size:.72rem; padding:1px 5px; border-radius:4px; }
-  .ytcard .t { font-size:.85rem; font-weight:600; padding:6px 8px 2px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
-  .ytcard .c { font-size:.75rem; color:var(--muted); padding:0 8px 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #liveVideo { width:100%; background:#000; border-radius:12px; display:block; max-height:80vh; }
-  .tapBtn2 { font-size:1.1rem; padding:14px 22px; }
-  #vimeoBox { aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden; }
-  #vimeoBox iframe { width:100%; height:100%; border:0; display:block; }
-  /* chat */
+
   #chatRoot { position:fixed; right:16px; bottom:16px; z-index:60; display:flex; flex-direction:column; align-items:flex-end; gap:8px; pointer-events:none; }
   #chatRoot > * { pointer-events:auto; }
-  #chatFab { width:56px; height:56px; border-radius:50%; font-size:1.5rem; padding:0; box-shadow:0 6px 20px var(--shadow); position:relative; }
-  #chatBadge { position:absolute; top:-4px; right:-4px; min-width:20px; height:20px; border-radius:10px; background:#fff; color:var(--accent); font:700 .75rem/20px system-ui; text-align:center; padding:0 5px; }
-  #chatPeek { max-width:260px; background:var(--card-solid); border:1px solid var(--line2); border-radius:14px 14px 4px 14px; padding:8px 12px; font-size:.9rem; box-shadow:0 6px 20px var(--shadow); cursor:pointer; animation:pop .2s ease-out; word-wrap:break-word; }
-  #chatPanel { width:min(360px, calc(100vw - 32px)); height:min(460px, 70vh); background:var(--card-solid); border:1px solid var(--line2); border-radius:16px; display:flex; flex-direction:column; box-shadow:0 10px 30px var(--shadow); overflow:hidden; }
-  #chatHead { display:flex; align-items:center; gap:8px; padding:10px 12px; border-bottom:1px solid var(--line); font-weight:700; }
-  #chatHead .small { font-weight:400; }
-  #chatClose { margin-left:auto; background:transparent; color:var(--muted); padding:4px 8px; font-size:1.1rem; }
+  #chatFab { width:56px; height:56px; border-radius:50%; font-size:1.45rem; padding:0; box-shadow:0 8px 24px var(--shadow); position:relative; }
+  #chatBadge { position:absolute; top:-3px; right:-3px; min-width:20px; height:20px; border-radius:10px; background:#fff; color:var(--accent); font:700 .75rem/20px system-ui; text-align:center; padding:0 5px; box-shadow:0 2px 6px var(--shadow); }
+  #chatPeek { max-width:260px; background:var(--card-solid); border:1px solid var(--line2); border-radius:16px 16px 4px 16px; padding:9px 13px; font-size:.9rem; box-shadow:0 8px 24px var(--shadow); cursor:pointer; animation:pop .2s ease-out; word-wrap:break-word; }
+  @keyframes pop { from { transform:scale(.92); opacity:0; } }
+  #chatPanel { width:min(360px, calc(100vw - 32px)); height:min(450px, 68vh); background:var(--card-solid); border:1px solid var(--line2); border-radius:20px; display:flex; flex-direction:column; box-shadow:0 16px 40px var(--shadow); overflow:hidden; }
+  #chatHead { display:flex; align-items:center; gap:8px; padding:11px 14px; border-bottom:1px solid var(--line); font-weight:700; }
+  #chatClose { margin-left:auto; background:transparent; color:var(--muted); padding:4px 8px; font-size:1.1rem; min-height:0; box-shadow:none; }
   #chatMsgs { flex:1; overflow-y:auto; padding:10px; display:flex; flex-direction:column; gap:6px; }
-  .cm { max-width:80%; padding:7px 11px; border-radius:14px; font-size:.95rem; line-height:1.35; word-wrap:break-word; white-space:pre-wrap; }
+  .cm { max-width:82%; padding:8px 12px; border-radius:16px; font-size:.94rem; line-height:1.35; word-wrap:break-word; white-space:pre-wrap; }
   .cm.me { align-self:flex-end; background:var(--grad); color:#fff; border-bottom-right-radius:4px; }
   .cm.them { align-self:flex-start; background:var(--bubble); border-bottom-left-radius:4px; }
   .cm.big { font-size:2rem; background:transparent; padding:0 4px; }
-  .cm .t { display:block; font-size:.68rem; opacity:.65; margin-top:2px; }
-  .cm-note { align-self:center; font-size:.75rem; color:var(--muted); }
+  .cm .t { display:block; font-size:.68rem; opacity:.68; margin-top:2px; }
+  .cm-note { align-self:center; font-size:.75rem; color:var(--muted); margin:2px 0; }
   #chatTyping { font-size:.78rem; color:var(--muted); padding:0 12px 4px; min-height:1em; }
   #chatEmojis { display:flex; gap:4px; padding:0 8px 6px; overflow-x:auto; }
-  #chatEmojis button { background:transparent; font-size:1.25rem; padding:2px 6px; }
+  #chatEmojis button { background:transparent; font-size:1.25rem; padding:3px 7px; min-height:0; box-shadow:none; }
   #chatForm { display:flex; gap:6px; padding:8px; border-top:1px solid var(--line); }
-  #chatInput { flex:1; min-width:0; text-transform:none; letter-spacing:0; }
-  @media (max-width:600px) { #chatRoot { right:10px; bottom:10px; } #chatPanel { height:min(380px, 46vh); } #chatFab { width:50px; height:50px; } }
+  #chatInput { flex:1; min-width:0; }
+
   .fs-wrap:fullscreen { background:#000; display:flex; align-items:center; justify-content:center; }
   .fs-wrap:fullscreen video { max-height:100vh; height:100%; width:100%; border-radius:0; }
-  .people { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
-  .people span { background:var(--bubble); border-radius:999px; padding:4px 10px; font-size:.85rem; }
-  .people span.me { background:var(--grad); color:#fff; }
-  .people span .st { color:var(--muted); font-size:.75rem; margin-left:4px; }
-  .people span .st { background:none; padding:0; }
-  .people span.me .st { color:#fff; background:rgba(255,255,255,.22); padding:1px 8px; }
-  .cm .nm { display:block; font-size:.72rem; font-weight:700; color:var(--accent); margin-bottom:1px; }
+  .fs-wrap:fullscreen .yt-stage { width:100%; height:100%; max-height:100vh; margin:0; border-radius:0; }
+
+  /* ---- floating couple cam & voice dock ---- */
+  #camDock {
+    position:fixed; left:16px; bottom:16px; z-index:62;
+    width:186px; border-radius:20px; overflow:hidden;
+    background:#140e19; color:#fff;
+    border:1px solid rgba(255,255,255,.18);
+    box-shadow:0 16px 40px rgba(0,0,0,.45);
+    touch-action:none; user-select:none;
+    transition:width .18s ease;
+  }
+  #camDock.big { width:268px; }
+  .cam-stage { position:relative; width:100%; aspect-ratio:4/3; background:radial-gradient(circle at 30% 20%, rgba(244,63,94,.25), #140e19 72%); cursor:grab; }
+  .cam-stage:active { cursor:grabbing; }
+  .cam-stage video { width:100%; height:100%; object-fit:cover; display:block; border-radius:0; background:transparent; }
+  #camLocal {
+    position:absolute; right:8px; top:8px; width:34%; aspect-ratio:4/3;
+    border-radius:10px; object-fit:cover; transform:scaleX(-1);
+    border:1.5px solid rgba(255,255,255,.7); box-shadow:0 4px 12px rgba(0,0,0,.5);
+    background:#000;
+  }
+  .cam-avatar {
+    position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:6px; padding:10px; text-align:center; pointer-events:none;
+  }
+  .cam-badge {
+    width:46px; height:46px; border-radius:50%; background:var(--grad);
+    display:grid; place-items:center; font-size:1.25rem; font-weight:800;
+    box-shadow:0 0 0 6px rgba(244,63,94,.22);
+  }
+  .cam-avatar span { font-size:.82rem; font-weight:600; opacity:.92; }
+  .cam-tap {
+    position:absolute; inset:0; display:none; align-items:center; justify-content:center;
+    background:rgba(12,8,16,.65); padding:8px;
+  }
+  .cam-tap.show { display:flex; }
+  .cam-tap button { min-height:36px; padding:7px 12px; font-size:.82rem; border-radius:999px; }
+  .cam-bar {
+    display:flex; align-items:center; justify-content:space-around; gap:4px;
+    padding:6px 8px; background:rgba(12,8,16,.88); border-top:1px solid rgba(255,255,255,.1);
+  }
+  .cam-bar button {
+    min-height:34px; width:34px; padding:0; border-radius:50%;
+    background:rgba(255,255,255,.12); color:#fff; font-size:.95rem; box-shadow:none;
+  }
+  .cam-bar button:hover { background:rgba(255,255,255,.22); filter:none; }
+  .cam-bar button.off { background:rgba(225,29,72,.35); color:#fecdd3; }
+  .cam-bar button.end { background:#e11d48; color:#fff; }
+  .conn-actions button.on { background:var(--grad); color:#fff; border-color:transparent; }
+
   #log { font:12px ui-monospace,Menlo,monospace; color:var(--muted); max-height:120px; overflow:auto; white-space:pre-wrap; }
-  /* buttons that aren't primary actions: no gradient glow */
-  .eplist li button, .chip, .ytcard, #chatClose, #chatEmojis button, .m-controls button, .glass { box-shadow:none; }
-  .eplist li button, #chatClose, #chatEmojis button, .ytcard { min-height:0; }
-  .eplist li button { min-height:44px; justify-content:flex-start; }
-  .chip { min-height:40px; font-weight:500; }
-  .ytcard { display:flex; align-items:stretch; justify-content:flex-start; }
-  .top-right { display:flex; align-items:center; gap:8px; min-width:0; }
-  #aboutBtn { width:40px; height:40px; border-radius:50%; flex:none; display:grid; place-items:center; text-decoration:none; font-size:1.05rem;
-    background:var(--soft); border:1px solid var(--line2); color:var(--fg); }
-  #aboutBtn:hover { background:var(--hover); }
-  .site-foot { text-align:center; margin:22px 0 8px; font-size:.88rem; color:var(--muted); }
+  .site-foot { text-align:center; margin:20px 0 8px; font-size:.82rem; color:var(--muted); }
   .site-foot a { color:var(--muted); font-weight:600; text-decoration:none; }
   .site-foot a:hover { color:var(--fg); text-decoration:underline; }
-  @media (max-width:430px) {
-    .topbar { gap:6px; } .brand { gap:8px; flex:1 1 auto !important; min-width:0; } .brand-logo { width:32px; height:32px; border-radius:10px; } h1 { font-size:1.12rem; min-width:0; overflow:hidden; text-overflow:ellipsis; }
-    .top-right, .topbar-end { gap:6px !important; flex:none !important; }
-    #aboutBtn, #themeBtn, #tourHelp { width:36px !important; height:36px !important; min-height:36px !important; font-size:.95rem !important; }
-  }
-  #themeBtn { width:40px; height:40px; min-height:40px; padding:0; border-radius:50%; font-size:1.1rem; flex:none; }
-  /* ---- first-time helpers ---- */
-  .same-note { margin-top:10px; line-height:1.5; }
-  .glass-note { color:#fff; opacity:.9; margin:8px auto 0; max-width:340px; }
-  .quick { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-  .quick-text { display:flex; flex-direction:column; gap:2px; min-width:0; }
-  .quick button { flex:none; }
-  .invite-row { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:12px; }
-  .invite-row > * { padding:10px 6px; font-size:.9rem; min-height:44px; white-space:nowrap; text-decoration:none; box-shadow:none; }
-  .btn.wa { background:#25d366; color:#fff; }
-  .qr-box { display:flex; align-items:center; gap:14px; margin-top:12px; }
-  .qr-img { background:#fff; padding:8px; border-radius:12px; line-height:0; flex:none; }
-  .qr-img img { width:150px; height:150px; image-rendering:pixelated; }
-  /* ---- phone layout: core flow first, extras tucked away, thumb-sized controls ---- */
+
   @media (max-width:600px) {
     .desk-only { display:none !important; }
     body { padding-bottom:calc(96px + env(safe-area-inset-bottom)); }
     main { padding:12px 14px; }
-    .hero { padding:14px 16px; border-radius:20px; }
-    .hero-title { font-size:1.35rem; }
-    .hero-sub { font-size:.92rem; }
+    .card { padding:15px; }
+    .hero { padding:14px 16px; }
+    .hero-title { font-size:1.25rem; }
     #heroBtn { width:100%; }
-    .modes { position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:55; margin:0;
-      background:var(--nav); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-color:var(--line2); box-shadow:0 10px 30px var(--shadow); }
-    .mode { flex-direction:column; gap:2px; font-size:.75rem; min-height:56px; padding:6px 2px; line-height:1.1; }
+    .modes {
+      position:fixed; left:10px; right:10px; bottom:calc(10px + env(safe-area-inset-bottom)); z-index:55; margin:0;
+      background:var(--nav); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+      border-color:var(--line2); box-shadow:0 10px 30px var(--shadow);
+    }
+    .mode { flex-direction:column; gap:2px; font-size:.74rem; min-height:54px; padding:6px 2px; line-height:1.1; }
     .pick-row { display:grid; grid-template-columns:1fr 1fr; }
     .pick-row > * { width:100%; text-align:center; justify-content:center; white-space:nowrap; padding-left:8px; padding-right:8px; }
     .hint { display:none; }
     .music-pick { display:grid; grid-template-columns:1fr 1fr; }
-    .music-pick > * { font-size:.9rem; padding:12px 8px; }
-    .row > input[type=text] { min-width:0; }
-    #chatRoot { bottom:calc(86px + env(safe-area-inset-bottom)) !important; }
-    .toast { bottom:calc(90px + env(safe-area-inset-bottom)); }
-    .card { padding:14px; }
+    .music-pick > * { font-size:.9rem; padding:12px 8px; white-space:nowrap; }
+    #chatRoot { right:10px; bottom:calc(84px + env(safe-area-inset-bottom)); }
+    #camDock { left:10px; bottom:calc(84px + env(safe-area-inset-bottom)); width:146px; }
+    #camDock.big { width:212px; }
+    #chatPanel { height:min(380px, 46vh); }
+    #chatFab { width:50px; height:50px; }
+    .toast { bottom:calc(88px + env(safe-area-inset-bottom)); }
     .ytgrid { grid-template-columns:1fr 1fr; max-height:none; }
-    .music-pick > * { white-space:nowrap; }
-    .vinyl { width:min(46vw,180px); }
-    .vinyl-wrap { margin:14px 0 8px; }
-    #ytStage:has(> div#ytPlayer:empty) { display:none; } /* no empty black box until a YouTube video is picked */
+    .vinyl { width:min(46vw,176px); }
+    .vinyl-wrap { margin:12px 0 8px; }
     .code { font-size:1.5rem; }
-    .quick { flex-direction:column; align-items:stretch; }
-    .quick button { width:100%; }
     .qr-box { flex-direction:column; text-align:center; }
+  }
+  @media (max-width:420px) {
+    .brand-logo { width:34px; height:34px; border-radius:11px; }
+    h1 { font-size:1.08rem; }
+    .pill #statusText { display:none; }
+    .pill { padding:8px 10px; }
+    .icon-pill { width:34px; height:34px; min-height:34px; font-size:.92rem; }
   }
 </style>
 </head>
 <body>
 <main>
   <header class="topbar">
-    <div class="brand"><span class="brand-logo" aria-hidden="true">♥</span><h1>Couple Player</h1></div>
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">♥</span>
+      <div class="brand-text">
+        <h1>VS Player</h1>
+        <div class="brand-sub">Vishal &amp; Shristi</div>
+      </div>
+    </div>
     <div class="top-right">
-      <div class="status pill" id="statusPill"><span class="dot" id="dot"></span><span id="statusText">Not connected</span></div>
-      <a id="aboutBtn" href="about.html" aria-label="How to use and features" title="How to use and features">ℹ️</a>
-      <button id="themeBtn" class="ghost" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
+      <div class="pill" id="statusPill"><span class="dot" id="dot"></span><span id="statusText">Not connected</span></div>
+      <button id="tourHelp" class="icon-pill" type="button" aria-label="Quick guide" title="Quick guide">?</button>
+      <button id="themeBtn" class="icon-pill" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
     </div>
   </header>
-  <p class="sub desk-only">Watch movies and series, listen to music, or watch YouTube together, in sync. Your own files play from your own device. Only play, pause and seek travel between you, directly device to device.</p>
 
-  <section class="hero" id="hero" aria-live="polite">
-    <div class="hero-kicker" id="heroKicker">Not connected</div>
-    <div class="hero-title" id="heroTitle">Create a room, or join your partner's</div>
-    <div class="hero-sub" id="heroSub"></div>
-    <button id="heroBtn" class="hidden" style="margin-top:12px"></button>
-  </section>
+  <!-- Compact room bar when connected -->
+  <div class="conn-bar hidden" id="connBar">
+    <div class="conn-meta">
+      <span id="connSummary">♥ Vishal &amp; Shristi</span>
+      <span class="small" id="peerInfo"></span>
+    </div>
+    <div class="conn-actions">
+      <button id="camStartBtn" class="ghost sm" type="button" title="Video & voice call">📹 Cam</button>
+      <button id="micStartBtn" class="ghost sm" type="button" title="Voice call / Mute">🎙 Mic</button>
+      <button id="toggleInviteBtn" class="ghost sm" type="button">Invite</button>
+      <button id="leaveBtn" class="ghost sm" type="button">Leave</button>
+    </div>
+  </div>
 
-  <!-- Step 1: room -->
+  <!-- Step 1: simple room connect -->
   <section class="card" id="roomCard">
-    <button id="createBtn" class="wide">＋ Create a room</button>
-    <div class="or"><span>or join your partner's</span></div>
-    <div class="row join-row">
-      <input type="text" id="codeInput" placeholder="ROOM CODE" maxlength="6" autocomplete="off" inputmode="text" autocapitalize="characters">
+    <div class="who-row">
+      <span class="who-label">I am watching as</span>
+      <div class="who-switch" role="group" aria-label="Choose who you are">
+        <button type="button" class="who-btn" data-who="Vishal">Vishal</button>
+        <button type="button" class="who-btn" data-who="Shristi">Shristi</button>
+      </div>
+    </div>
+    <button id="createBtn" class="wide">♥ Create our room</button>
+    <div class="or"><span>or enter room code</span></div>
+    <div class="join-row">
+      <input type="text" id="codeInput" placeholder="CODE" maxlength="6" autocomplete="off" inputmode="text" autocapitalize="characters">
       <button id="joinBtn" class="ghost">Join</button>
     </div>
     <details class="more pass-box" id="passBox">
-      <summary>🔒 Add a password (optional)</summary>
-      <div class="row pass-row" style="margin-top:10px">
-        <input type="text" id="passInput" class="pass" placeholder="Password" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <summary>🔒 Room password (optional)</summary>
+      <div class="row" style="margin-top:10px">
+        <input type="text" id="passInput" placeholder="Password" maxlength="32" autocomplete="off" autocapitalize="off" spellcheck="false">
       </div>
-      <div class="small" id="passHint" style="margin-top:6px">Set one before you create a room, so only people who know it can join. Joining a locked room? Type it here, then tap Join.</div>
+      <div class="small" id="passHint" style="margin-top:6px">Add a password before creating, or enter one if a room asks for it.</div>
     </details>
   </section>
 
-  <!-- Easiest first try: YouTube needs no files on either side -->
-  <section class="card quick" id="quickCard">
-    <div class="quick-text"><b>New here? Start with YouTube</b><span class="small">No files needed. Create a room, send the invite, pick a video.</span></div>
-    <button id="quickYt" class="ghost">▶ YouTube together</button>
-  </section>
-
+  <!-- Step 2: invite card (auto-collapses once both are connected) -->
   <section class="card hidden" id="shareCard">
     <div class="room-head">
-      <div><div class="small">Room code</div><span class="code" id="codeOut"></span></div>
-      <button id="shareBtn">Invite</button>
+      <div><div class="small">Our room code</div><span class="code" id="codeOut"></span></div>
+      <button id="shareBtn">Send invite</button>
     </div>
     <div class="invite-row">
       <a class="btn wa" id="waBtn" target="_blank" rel="noopener">💬 WhatsApp</a>
-      <button id="copyBtn" class="ghost">🔗 Copy link</button>
-      <button id="qrBtn" class="ghost">▦ QR code</button>
+      <button id="copyBtn" class="ghost" type="button">🔗 Copy link</button>
+      <button id="qrBtn" class="ghost" type="button">▦ QR code</button>
     </div>
     <div class="qr-box hidden" id="qrBox">
       <div id="qrImg" class="qr-img"></div>
-      <div class="small">Scan with your partner's phone camera to join.</div>
+      <div class="small">Scan with the other phone's camera to join straight in.</div>
     </div>
-    <div class="small hidden" id="passOut" style="margin-top:6px"></div>
-    <div id="people" class="people"></div>
-    <details class="more">
-      <summary>Your name &amp; connection</summary>
-      <div class="row" style="margin-top:10px">
-        <label class="small" for="nameInput">Your name</label>
-        <input type="text" id="nameInput" maxlength="24" autocomplete="nickname" placeholder="Your name" style="flex:1;min-width:0;text-transform:none;letter-spacing:0">
+    <div class="small hidden" id="passOut" style="margin-top:8px"></div>
+    <details class="more" id="whoDetails">
+      <summary>Switch name (Vishal / Shristi)</summary>
+      <div class="who-row" style="margin-top:10px;margin-bottom:0">
+        <span class="who-label">This device is</span>
+        <div class="who-switch" role="group" aria-label="Switch who you are">
+          <button type="button" class="who-btn" data-who="Vishal">Vishal</button>
+          <button type="button" class="who-btn" data-who="Shristi">Shristi</button>
+        </div>
       </div>
-      <div class="small" id="peerInfo" style="margin-top:8px"></div>
     </details>
   </section>
 
+  <!-- Partner status banner -->
+  <section class="hero" id="hero" aria-live="polite">
+    <div class="hero-main">
+      <div class="hero-kicker" id="heroKicker">Ready</div>
+      <div class="hero-title" id="heroTitle">Create a room, or join together</div>
+      <div class="hero-sub" id="heroSub">Just Vishal &amp; Shristi — play, pause, and seek stay in sync.</div>
+    </div>
+    <button id="heroBtn" class="hidden" type="button"></button>
+  </section>
 
-  <!-- What to play: video files, music, or YouTube -->
+  <!-- Mode tabs -->
   <div class="modes" role="tablist">
-    <button class="mode on" id="modeVideo" role="tab">🎬 Video</button>
-    <button class="mode" id="modeMusic" role="tab">🎵 Music</button>
-    <button class="mode" id="modeYt" role="tab">▶ YouTube</button>
-    <button class="mode" id="modeWeb" role="tab">🌐 Links</button>
+    <button class="mode" id="modeVideo" role="tab" aria-selected="false" aria-controls="videoPane" type="button">🎬 Video</button>
+    <button class="mode" id="modeMusic" role="tab" aria-selected="false" aria-controls="musicPane" type="button">🎵 Music</button>
+    <button class="mode on" id="modeYt" role="tab" aria-selected="true" aria-controls="ytPane" type="button">▶ YouTube</button>
+    <button class="mode" id="modeWeb" role="tab" aria-selected="false" aria-controls="webPane" type="button">🌐 Links</button>
   </div>
 
-  <div id="videoPane">
+  <!-- YouTube (default open: easiest for both, zero files required) -->
+  <div id="ytPane">
+    <div id="ytWrap" class="fs-wrap">
+      <section class="stage yt-stage" id="ytStage"><div id="ytPlayer"></div></section>
+    </div>
+    <div class="row hidden" id="ytFsRow" style="margin:-4px 0 12px;justify-content:flex-end">
+      <button id="ytFullBtn" class="ghost sm" type="button">⛶ Full screen with cam</button>
+    </div>
     <section class="card">
-      <div class="small hint">Pick a movie or episodes on this device (files never leave your device)</div>
+      <div class="small hint">Paste any YouTube link or tap a video below — it plays on both screens automatically.</div>
+      <div class="row pick-row" style="margin-bottom:10px">
+        <a class="btn ghost" id="openYt" href="https://www.youtube.com/" target="_blank" rel="noopener" style="text-decoration:none">▶ Open YouTube</a>
+        <button id="pasteYt" class="ghost" type="button">📋 Paste &amp; play</button>
+      </div>
+      <div class="row">
+        <input type="text" id="ytInput" placeholder="Paste YouTube link…" autocomplete="off">
+        <button id="ytGo" type="button">Watch</button>
+      </div>
+      <div id="clipBar" class="clip-bar hidden">
+        <span class="small" id="clipText">Copied YouTube link ready</span>
+        <button id="clipPlayBtn" class="sm" type="button">▶ Play together</button>
+      </div>
+      <div class="small" id="ytInfo" style="margin-top:8px"></div>
+      <div class="small" id="shareHint" style="margin-top:6px"></div>
+    </section>
+
+    <section class="card browse">
+      <div class="row" style="margin-bottom:10px">
+        <button class="chip on" data-kind="videos" type="button">🔥 Trending</button>
+        <button class="chip" data-kind="music" type="button">🎵 Music</button>
+      </div>
+      <div class="row">
+        <input type="text" id="ytSearch" placeholder="Search YouTube…" autocomplete="off">
+        <button id="ytSearchGo" class="ghost" type="button">Search</button>
+      </div>
+      <div class="small" id="browseInfo" style="margin:8px 0"></div>
+      <div class="ytgrid" id="ytGrid"></div>
+    </section>
+  </div>
+
+  <!-- Local Video -->
+  <div id="videoPane" class="hidden">
+    <section class="stage fs-wrap hidden" id="stage" style="margin-bottom:12px">
+      <video id="video" controls playsinline preload="auto"></video>
+      <div class="overlay" id="tapOverlay"><button class="tapBtn" type="button">▶ Tap to start syncing</button></div>
+    </section>
+    <div class="row hidden" id="vidFsRow" style="margin:-4px 0 12px;justify-content:flex-end">
+      <button id="vidFullBtn" class="ghost sm" type="button">⛶ Full screen with cam</button>
+    </div>
+    <section class="card">
+      <div class="small hint">Each of you picks your own copy on your device. Files never leave your phone.</div>
       <div class="row pick-row">
         <label class="pick btn">🎬 Pick a video<input type="file" id="fileInput" accept="video/*,.mkv"></label>
         <label class="pick btn outline"><span id="seriesLabel">📁 Series folder</span><input type="file" id="seriesInput" multiple accept="video/*,.mkv"></label>
       </div>
-      <div class="small same-note">💡 Your partner picks <b>their own copy</b> of the same file on their device. Nothing gets uploaded or sent. No file? Try ▶ YouTube.</div>
-      <div class="small" id="fileInfo" style="margin-top:8px"></div>
+      <div class="small" id="fileInfo" style="margin-top:10px"></div>
       <ul class="eplist hidden" id="epList"></ul>
-    </section>
-    <section class="stage hidden" id="stage">
-      <video id="video" controls playsinline preload="auto"></video>
-      <div class="overlay" id="tapOverlay"><button class="tapBtn">Tap to start syncing</button></div>
     </section>
   </div>
 
+  <!-- Music -->
   <div id="musicPane" class="hidden">
     <section class="music" id="musicCard">
       <div class="row music-pick">
@@ -349,181 +583,179 @@
       </div>
       <div class="vinyl-wrap"><div class="vinyl" id="vinyl"><div class="vinyl-label" id="vinylLabel">♪</div></div></div>
       <div class="m-title" id="mTitle">Pick a song</div>
-      <div class="m-artist" id="mArtist">and listen together 💕</div>
-      <div class="small same-note glass-note" id="musicNote">💡 Both of you need the same song on your own device.</div>
+      <div class="m-artist" id="mArtist">listen together ♥</div>
+      <div class="small glass-note" id="musicNote">Both pick your own copy of the song on your device.</div>
       <div class="eq" id="eq"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="m-progress"><span id="mCur">0:00</span><input type="range" id="mSeek" min="0" max="1000" value="0" step="1"><span id="mDur">0:00</span></div>
       <div class="m-controls">
-        <button id="mPrev" aria-label="Previous">⏮</button>
-        <button id="mPlay" class="m-big" aria-label="Play">▶</button>
-        <button id="mNext" aria-label="Next">⏭</button>
+        <button id="mPrev" type="button" aria-label="Previous">⏮</button>
+        <button id="mPlay" class="m-big" type="button" aria-label="Play">▶</button>
+        <button id="mNext" type="button" aria-label="Next">⏭</button>
       </div>
-      <div class="row" style="justify-content:center;margin-top:10px"><button id="heartBtn" class="glass">💗 Send a heart</button></div>
+      <div class="row" style="justify-content:center;margin-top:12px"><button id="heartBtn" class="glass" type="button">💗 Send a heart</button></div>
       <ul class="eplist songlist hidden" id="songList"></ul>
-      <div class="overlay" id="tapOverlay2"><button class="tapBtn">Tap to join the music</button></div>
+      <div class="overlay" id="tapOverlay2"><button class="tapBtn" type="button">▶ Tap to join the music</button></div>
     </section>
   </div>
 
+  <!-- Links & Tab Share -->
   <div id="webPane" class="hidden">
-    <section class="card">
-      <div class="small hint">Paste a video link from another site. Everyone in the room gets it, and it stays in sync.</div>
-      <div class="row">
-        <input type="text" id="webInput" placeholder="https://…/video.mp4, .m3u8 or vimeo.com/…" autocomplete="off" style="text-transform:none;letter-spacing:0">
-        <button id="webGo">Play</button>
-      </div>
-      <div class="small" id="webInfo" style="margin-top:8px"></div>
-      <details style="margin-top:8px"><summary class="small">What links work?</summary>
-        <div class="small" style="margin-top:6px;line-height:1.6">
-          ✅ Direct video or audio files (address ends in .mp4, .webm, .mov, .mp3…)<br>
-          ✅ Stream links (address ends in .m3u8)<br>
-          ✅ Vimeo videos<br>
-          ❌ Netflix, Prime Video, Disney+/Hotstar, JioCinema, SonyLIV and similar: they lock their videos (DRM), so no other site can play them<br>
-          ❌ Ordinary web pages with a video somewhere on them: you need the video's own address, not the page's
-        </div>
-      </details>
-    </section>
-    <section class="stage" id="webStage">
+    <section class="stage" id="webStage" style="margin-bottom:12px">
       <video id="webVideo" controls playsinline preload="auto" class="hidden"></video>
       <div id="vimeoBox" class="hidden"></div>
-      <div class="overlay" id="tapOverlay3"><button class="tapBtn">Tap to start syncing</button></div>
+      <div class="overlay" id="tapOverlay3"><button class="tapBtn" type="button">▶ Tap to start syncing</button></div>
     </section>
-    <section class="card desk-only" id="tabShareCard">
-      <div style="font-weight:700;margin-bottom:4px">🖥 Site with its own player?</div>
-      <div class="small" style="line-height:1.6">Open the site in another tab and start the video there. Then tap <b>Share a tab</b> and pick that tab. Everyone in the room watches it live here, with sound. You control play and pause on the site.</div>
-      <div class="row" style="margin-top:10px">
-        <button id="tabShareBtn">🖥 Share a tab</button>
-        <button id="tabStopBtn" class="ghost hidden">Stop sharing</button>
-      </div>
-      <div class="small" id="tabShareInfo" style="margin-top:8px"></div>
-      <details style="margin-top:8px"><summary class="small">Good to know</summary>
-        <div class="small" style="margin-top:6px;line-height:1.6">
-          • Sharing works from a computer (Chrome or Edge are best). Phones can watch but can't share.<br>
-          • For sound, pick a <b>Chrome tab</b> (not a window) and keep <b>"Also share tab audio"</b> ticked.<br>
-          • Netflix, Prime Video, Hotstar and other DRM sites show a black screen when shared. That's their protection.<br>
-          • The picture goes straight between your two devices. Nothing is recorded or stored.
-        </div>
-      </details>
-    </section>
-    <section class="hidden" id="liveStage">
+    <section class="hidden" id="liveStage" style="margin-bottom:12px">
       <div class="stage fs-wrap" id="liveWrap">
         <video id="liveVideo" autoplay playsinline></video>
-        <div class="overlay" id="liveTap"><button id="liveTapBtn" class="tapBtn2">🔊 Tap to watch with sound</button></div>
+        <div class="overlay" id="liveTap"><button id="liveTapBtn" class="tapBtn2" type="button">🔊 Tap to watch with sound</button></div>
       </div>
       <div class="row" style="margin-top:8px">
-        <button id="liveFull" class="ghost">⛶ Full screen</button>
-        <button id="liveAsk" class="ghost">⏸ Ask to pause</button>
+        <button id="liveFull" class="ghost" type="button">⛶ Full screen</button>
+        <button id="liveAsk" class="ghost" type="button">⏸ Ask to pause</button>
       </div>
     </section>
-  </div>
-
-  <div id="ytPane" class="hidden">
     <section class="card">
-      <div class="small hint">Find a video in your own YouTube (you're signed in there), copy its link, and come back. Either of you can pick.</div>
-      <div class="row pick-row" style="margin-bottom:10px">
-        <a class="btn" id="openYt" href="https://www.youtube.com/" target="_blank" rel="noopener" style="text-decoration:none">▶ Open YouTube</a>
-        <button id="pasteYt" class="ghost">📋 Paste link</button>
-      </div>
+      <div class="small hint">Paste a direct video link (.mp4, .m3u8, or Vimeo).</div>
       <div class="row">
-        <input type="text" id="ytInput" placeholder="https://youtu.be/…" autocomplete="off" style="text-transform:none;letter-spacing:0">
-        <button id="ytGo">Watch</button>
+        <input type="text" id="webInput" placeholder="https://…/video.mp4, .m3u8 or vimeo.com/…" autocomplete="off">
+        <button id="webGo" type="button">Play</button>
       </div>
-      <div class="small" id="ytInfo" style="margin-top:8px"></div>
-      <div class="small" id="shareHint" style="margin-top:8px;color:var(--muted)"></div>
+      <div class="small" id="webInfo" style="margin-top:8px"></div>
     </section>
-    <section class="stage yt-stage" id="ytStage"><div id="ytPlayer"></div></section>
-
-    <section class="card browse" style="margin-top:12px">
-      <div class="row" style="margin-bottom:10px">
-        <button class="chip on" data-kind="videos">🔥 Trending videos</button>
-        <button class="chip" data-kind="music">🎵 Trending music</button>
+    <section class="card desk-only" id="tabShareCard">
+      <div style="font-weight:700;margin-bottom:4px">🖥 Share a browser tab</div>
+      <div class="small" style="line-height:1.55">Open a site in another Chrome/Edge tab, start the video there, and share that tab live with sound.</div>
+      <div class="row" style="margin-top:10px">
+        <button id="tabShareBtn" type="button">🖥 Share a tab</button>
+        <button id="tabStopBtn" class="ghost hidden" type="button">Stop sharing</button>
       </div>
-      <div class="row">
-        <input type="text" id="ytSearch" placeholder="Search YouTube…" autocomplete="off" style="text-transform:none;letter-spacing:0">
-        <button id="ytSearchGo" class="ghost">Search</button>
-      </div>
-      <div class="small" id="browseInfo" style="margin:8px 0"></div>
-      <div class="ytgrid" id="ytGrid"></div>
-</section>
+      <div class="small" id="tabShareInfo" style="margin-top:8px"></div>
+    </section>
   </div>
-  <p class="small" id="syncInfo"></p>
 
-  <div class="modal hidden" id="modal" role="dialog" aria-modal="true">
-    <div class="modal-card">
-      <div class="modal-emoji" id="mdEmoji"></div>
-      <h2 id="mdTitle"></h2>
-      <p id="mdText"></p>
-      <div class="modal-btns" id="mdBtns"></div>
-    </div>
-  </div>
+  <p class="small" id="syncInfo" style="text-align:center"></p>
   <div class="toast hidden" id="toast"></div>
   <div class="hearts" id="hearts" aria-hidden="true"></div>
 
-  <details class="card desk-only"><summary class="small">Debug log</summary><div id="log"></div></details>
-  <p class="site-foot"><a href="about.html">📖 How to use &amp; features</a> · <a href="https://github.com/gaurangmishra1008/couplevp" target="_blank" rel="noopener">GitHub</a></p>
+  <details id="debugWrap" class="card hidden"><summary class="small">Debug log</summary><div id="log"></div></details>
+  <p class="site-foot">VS Player · Made for Vishal &amp; Shristi ♥ · <a href="about.html">Guide</a></p>
 </main>
+
+<div id="camDock" class="hidden" aria-label="Video and voice call">
+  <div class="cam-stage" id="camDrag">
+    <video id="camRemote" autoplay playsinline></video>
+    <div class="cam-avatar hidden" id="camAvatar">
+      <div class="cam-badge" id="camBadge">♥</div>
+      <span id="camLabel">Voice connected</span>
+    </div>
+    <video id="camLocal" class="hidden" autoplay playsinline muted></video>
+    <div class="cam-tap" id="camTap"><button id="camTapBtn" type="button">🔊 Tap to hear</button></div>
+  </div>
+  <div class="cam-bar">
+    <button id="camMicBtn" type="button" aria-label="Mute or unmute mic" title="Mic">🎙</button>
+    <button id="camVidBtn" type="button" aria-label="Camera on or off" title="Camera">📷</button>
+    <button id="camFlipBtn" class="hidden" type="button" aria-label="Switch camera" title="Flip camera">🔄</button>
+    <button id="camSizeBtn" type="button" aria-label="Resize video bubble" title="Resize">⤢</button>
+    <button id="camEndBtn" class="end" type="button" aria-label="End call" title="End call">✕</button>
+  </div>
+</div>
 
 <div id="chatRoot" class="hidden">
   <div id="chatPanel" class="hidden" role="dialog" aria-label="Chat">
-    <div id="chatHead">💬 Chat <span class="small">· device to device, not saved</span><button id="chatClose" aria-label="Close chat">✕</button></div>
-    <div id="chatMsgs"></div>
+    <div id="chatHead">💬 <span id="chatWith">Vishal &amp; Shristi</span><button id="chatClose" type="button" aria-label="Close chat">✕</button></div>
+    <div id="chatMsgs" aria-live="polite"></div>
     <div id="chatTyping"></div>
     <div id="chatEmojis"></div>
-    <form id="chatForm"><input type="text" id="chatInput" placeholder="Say something…" autocomplete="off" maxlength="500" enterkeyhint="send"><button type="submit">Send</button></form>
+    <form id="chatForm"><input type="text" id="chatInput" placeholder="Write a message…" autocomplete="off" maxlength="500" enterkeyhint="send"><button type="submit">Send</button></form>
   </div>
   <div id="chatPeek" class="hidden"></div>
-  <button id="chatFab" aria-label="Chat">💬<span id="chatBadge" class="hidden"></span></button>
+  <button id="chatFab" type="button" aria-label="Chat">💬<span id="chatBadge" class="hidden"></span></button>
 </div>
-<script src="vendor/peerjs.min.js"></script><!-- PeerJS 1.5.4, kept here so the app opens even when a CDN is down -->
+
+<script src="vendor/peerjs.min.js"></script>
 <script src="config.js"></script>
 <script src="titles.js"></script>
 <script src="ytbrowse.js"></script>
 <script src="yt.js"></script>
 <script src="web.js"></script>
 <script src="share.js"></script>
+<script src="cam.js"></script>
 <script src="tour.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
   const video = $('video');
   const params = new URLSearchParams(location.search);
-  const PREFIX = 'cvp-couple-'; // namespace on the public PeerJS signaling server
+  const hashParams = new URLSearchParams(location.hash.slice(1));
+  const PREFIX = 'cvp-vs-'; // private PeerJS namespace for VS Player
+
+  if (params.has('debug')) $('debugWrap').classList.remove('hidden');
 
   // ---------- helpers ----------
   const now = () => performance.timeOrigin + performance.now();
-  const log = (...a) => { const l = $('log'); l.textContent = (new Date().toLocaleTimeString() + ' ' + a.join(' ') + '\n' + l.textContent).slice(0, 4000); console.log(...a); };
+  const log = (...a) => {
+    const l = $('log');
+    if (l) l.textContent = (new Date().toLocaleTimeString() + ' ' + a.join(' ') + '\n' + l.textContent).slice(0, 4000);
+    console.log(...a);
+  };
   const setStatus = (text, kind) => { $('statusText').textContent = text; $('dot').className = 'dot ' + (kind || ''); };
   const makeCode = () => { const c = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) s += c[Math.floor(Math.random() * c.length)]; return s; };
 
-  // ---------- transport ----------
-  // The room creator is the hub: everyone else connects to them (PeerJS data channel; BroadcastChannel
-  // in ?test mode), and the hub passes each message on to the others. Messages carry `from`, and `to`
-  // when meant for one person only.
-  const MAX_PEOPLE = 8;
+  // ---------- couple identity (Vishal & Shristi) ----------
+  const MAX_PEOPLE = 2;
   const randId = () => Math.random().toString(36).slice(2, 10);
   const myId = (() => { try { let i = sessionStorage.getItem('cvp-id'); if (!i) { i = randId(); sessionStorage.setItem('cvp-id', i); } return i; } catch (_) { return randId(); } })();
-  let myNick = ''; try { myNick = localStorage.getItem('cvp-name') || ''; } catch (_) {}
-  const nickOrDefault = () => myNick || 'Guest ' + myId.slice(0, 3).toUpperCase();
+
+  let myNick = '';
+  try { myNick = localStorage.getItem('cvp-name') || ''; } catch (_) {}
+  const invitedFrom = hashParams.get('from');
+  if (!myNick && (invitedFrom === 'Vishal' || invitedFrom === 'Shristi')) {
+    myNick = invitedFrom === 'Vishal' ? 'Shristi' : 'Vishal';
+    try { localStorage.setItem('cvp-name', myNick); } catch (_) {}
+  }
+  const nickOrDefault = () => myNick || 'Vishal';
+  const partnerDefault = () => (nickOrDefault() === 'Vishal' ? 'Shristi' : 'Vishal');
+
   let amHost = false;
-  let lastHeard = 0;            // member: when we last got anything from the hub (see the link watchdog)
+  let lastHeard = 0;
   const heard = () => { lastHeard = now(); };
-  let hubIdGuess = null;        // the room creator's id
-  let link = null;              // { send(obj) } while we're connected to at least one person
-  let heroAction = null;        // what the banner's button does, when it isn't "watch theirs"
-  let qrOpen = null, qrFor = '', qrLoading = null; // invite QR: null = automatic
-  const members = new Map();    // hub only: id -> { conn, name }
-  let hubConn = null;           // everyone else: our connection to the hub
-  const peers = new Map();      // everyone else in the room: id -> { id, name, presence, file, cantPlay, missing, at }
-  const share = new CVPShare.Share(o => { if (link) link.send(o); }, () => [...peers.keys()]); // live tab sharing (share.js)
+  let hubIdGuess = null;
+  let link = null;
+  let heroAction = null;
+  let qrOpen = null, qrFor = '', qrLoading = null;
+  let inviteExpanded = false;
+  const members = new Map();
+  let hubConn = null;
+  const peers = new Map();
+  const share = new CVPShare.Share(o => { if (link) link.send(o); }, () => [...peers.keys()]);
+  const cam = new CVPCam.CamCall(o => { if (link) link.send(o); }, () => [...peers.keys()][0] || null, () => amHost);
   let peer = null;
-  const isGroup = () => peers.size >= 2;
+
   const peerOf = id => {
     if (!peers.has(id)) peers.set(id, { id, name: '', presence: 'none', file: null, cantPlay: null, missing: null, at: 0 });
     return peers.get(id);
   };
-  const nameOf = id => (peers.get(id) && peers.get(id).name) || (isGroup() ? 'Someone' : 'Your partner');
-  // "Your partner" when it's just the two of you, their name in a group.
-  const who = id => isGroup() ? nameOf(id) : 'Your partner';
+  const nameOf = id => (peers.get(id) && peers.get(id).name) || partnerDefault();
+  const who = id => nameOf(id);
 
+  function renderWhoButtons() {
+    const active = nickOrDefault();
+    document.querySelectorAll('.who-btn').forEach(b => b.classList.toggle('on', b.dataset.who === active));
+    $('chatWith').textContent = `${active} & ${partnerDefault()}`;
+  }
+  document.querySelectorAll('.who-btn').forEach(btn => btn.addEventListener('click', () => {
+    myNick = btn.dataset.who;
+    try { localStorage.setItem('cvp-name', myNick); } catch (_) {}
+    renderWhoButtons();
+    if (amHost && members.size) syncRoster(null, null);
+    else if (link) link.send({ type: 'name', name: nickOrDefault(), to: hubIdGuess });
+    updateInvite();
+    renderHero();
+  }));
+  renderWhoButtons();
+
+  // ---------- transport ----------
   function makeLink() {
     link = { send: o => {
       o.from = myId;
@@ -535,17 +767,28 @@
     } };
   }
 
-  // Hub: someone's connection opened and they said hello.
   function hubAdd(conn, hello) {
-    const old = members.get(hello.id);
-    if (old && old.conn !== conn) { old.replaced = true; try { old.conn.close(); } catch (_) {} } // same person reconnecting (refresh, network change)
-    else if (!old && members.size + 1 >= MAX_PEOPLE) { conn.send(JSON.stringify({ type: 'full', max: MAX_PEOPLE })); setTimeout(() => conn.close(), 500); return; }
-    members.set(hello.id, { conn, name: String(hello.name || '').slice(0, 24), at: now() });
+    const incomingName = String(hello.name || '').slice(0, 24);
+    let old = members.get(hello.id);
+    // Allow seamless reconnect if the partner switched browser/PWA (same name or stale connection).
+    if (!old && members.size + 1 >= MAX_PEOPLE) {
+      const [otherId, otherMb] = [...members.entries()][0];
+      if ((now() - (otherMb.at || 0) > 5000) || (incomingName && otherMb.name === incomingName)) {
+        members.delete(otherId);
+        try { otherMb.conn.close(); } catch (_) {}
+      } else {
+        conn.send(JSON.stringify({ type: 'full', max: MAX_PEOPLE }));
+        setTimeout(() => conn.close(), 500);
+        return;
+      }
+    }
+    if (old && old.conn !== conn) { try { old.conn.close(); } catch (_) {} }
+    members.set(hello.id, { conn, name: incomingName, at: now() });
     conn.memberId = hello.id;
     const first = !link;
     if (first) makeLink();
     syncRoster(old ? null : hello.id, null);
-    if (first) onLinkOpen(); else greet();
+    if (first) onLinkOpen(); else greet(hello.id);
   }
   function hubRemove(conn) {
     const id = conn.memberId, mb = id && members.get(id);
@@ -557,24 +800,21 @@
   function hubData(conn, raw) {
     let m; try { m = JSON.parse(raw); } catch (_) { return; }
     if (m.type === 'hello') {
-      // Room password: only people who know it get in. The message never reaches anyone else.
       if (roomPass && String(m.pass || '') !== roomPass) {
-        log('wrong or missing password from', String(m.name || '?').slice(0, 24));
-        setTimeout(() => { try { conn.send(JSON.stringify({ type: 'need-pass', wrong: !!m.pass })); } catch (_) {} setTimeout(() => { try { conn.close(); } catch (_) {} }, 500); }, 1200);
+        setTimeout(() => { try { conn.send(JSON.stringify({ type: 'need-pass', wrong: !!m.pass })); } catch (_) {} setTimeout(() => { try { conn.close(); } catch (_) {} }, 500); }, 1000);
         return;
       }
       return hubAdd(conn, m);
     }
     if (!conn.memberId || members.get(conn.memberId)?.conn !== conn) return;
-    members.get(conn.memberId).at = now(); // still alive (see the link watchdog)
-    m.from = conn.memberId; // trust the connection, not the message
+    members.get(conn.memberId).at = now();
+    m.from = conn.memberId;
     if (m.type === 'name') { members.get(m.from).name = String(m.name || '').slice(0, 24); syncRoster(null, null); return; }
     if (m.type === 'ping') return handle(m);
     const s = JSON.stringify(m);
     for (const [id, mb] of members) if (id !== m.from && (!m.to || m.to === id)) { try { mb.conn.send(s); } catch (_) {} }
     if (!m.to || m.to === myId) handle(m);
   }
-  // Hub tells everyone who's in the room.
   function syncRoster(joined, left) {
     const list = [{ id: myId, name: nickOrDefault(), host: true }, ...[...members].map(([id, mb]) => ({ id, name: mb.name }))];
     applyRoster({ members: list, joined, left });
@@ -584,19 +824,22 @@
   function applyRoster(m) {
     const leftName = m.left && peers.get(m.left) ? peers.get(m.left).name : '';
     const ids = new Set();
-    for (const p of m.members) { if (p.id === myId) continue; ids.add(p.id); peerOf(p.id).name = p.name || 'Guest'; peerOf(p.id).host = !!p.host; }
+    for (const p of m.members) {
+      if (p.id === myId) continue;
+      ids.add(p.id);
+      peerOf(p.id).name = p.name || partnerDefault();
+      peerOf(p.id).host = !!p.host;
+    }
     for (const id of [...peers.keys()]) if (!ids.has(id)) { peers.delete(id); share.forget(id); }
-    if (isGroup() && clash) { clash = null; closeModal(); }
-    if (m.joined && m.joined !== myId) { chatNote(`${nameOf(m.joined)} joined`); if (!amHost) greet(); }
-    if (m.left && m.left !== myId) { chatNote(`${leftName || 'Someone'} left`); typers.delete(m.left); }
-    renderPeople(); renderHero(); renderEpisodes();
+    if (m.joined && m.joined !== myId) chatNote(`${nameOf(m.joined)} joined ♥`);
+    if (m.left && m.left !== myId) { chatNote(`${leftName || partnerDefault()} stepped away`); typers.delete(m.left); }
+    renderConnBar(); renderHero(); renderEpisodes();
   }
 
-  // Everyone else: data from the hub.
   function memberData(raw) {
     let m; try { m = JSON.parse(raw); } catch (_) { return; }
     if (m.type === 'need-pass') return askPass(m.wrong);
-    if (m.type === 'full') { joinGaveUp = true; setStatus(`This room is full (${m.max} people max). Ask for a new room.`, ''); return; }
+    if (m.type === 'full') { joinGaveUp = true; setStatus('Room is private for Vishal & Shristi ♥', ''); return; }
     if (m.type === 'roster') {
       hubIdGuess = (m.members.find(p => p.host) || {}).id;
       const first = !link;
@@ -607,43 +850,69 @@
     handle(m);
   }
 
-  // Send everyone what we're on, so a newcomer sees it right away.
-  function greet() {
+  function greet(to) {
     if (!link) return;
-    sendFileInfo();
-    if (playlist.length && epIndex >= 0) link.send({ type: 'episode', name: playlist[epIndex].file.name });
-    if (media !== video && media.src) link.send({ type: 'file', name: media.dataset.name, title: media.dataset.title || '', duration: media.duration || 0 });
-    if (isLeader) sendState('hello');
+    const target = to ? { to } : {};
+    sendFileInfo(to);
+    if (playlist.length && epIndex >= 0) link.send({ type: 'episode', name: playlist[epIndex].file.name, ...target });
+    if (media !== video && media.src) link.send({ type: 'file', name: media.dataset.name, title: media.dataset.title || '', duration: media.duration || 0, ...target });
+    if (isLeader) sendState('hello', to);
     share.newcomer();
+    cam.greet();
   }
+
+  function renderConnBar() {
+    const connected = !!link;
+    $('connBar').classList.toggle('hidden', !connected);
+    if (connected) {
+      const partner = focus();
+      const partnerLabel = partner.name || partnerDefault();
+      $('connSummary').textContent = `♥ ${nickOrDefault()} & ${partnerLabel}`;
+      $('shareCard').classList.toggle('hidden', !inviteExpanded);
+      $('toggleInviteBtn').textContent = inviteExpanded ? 'Hide invite' : 'Invite';
+    } else if (roomCode || amHost) {
+      $('shareCard').classList.remove('hidden');
+    }
+  }
+
   function onLinkOpen() {
-    setStatus(amHost ? 'Connected' : 'Connected', 'ok');
+    inviteExpanded = false;
+    setStatus('Connected', 'ok');
     $('roomCard').classList.add('hidden');
+    renderConnBar();
     showChat(true);
     if (!amHost) startClockSync();
     greet();
-    if (pendingShare) { const id = pendingShare; pendingShare = null; setTimeout(() => announcePick('yt:' + id, { how: 'share' }), 800); }
+    if (cam.localStream) cam.reconnect().catch(() => {});
+    if (pendingShare) {
+      const id = pendingShare;
+      pendingShare = null;
+      setTimeout(() => {
+        if (yt.id === id) link && link.send({ type: 'yt', id, title: yt.dataset.title || '' });
+      }, 600);
+    }
     renderHero();
   }
   function onLinkClose() {
     share.stop(false);
-    link = null; peers.clear(); clash = null;
-    stopClockSync(); renderPeople();
+    cam.resetRemote();
+    link = null; peers.clear();
+    stopClockSync();
+    renderConnBar();
     if (amHost) {
-      setStatus('Everyone left. The room is still open.', 'wait');
-      chatNote('Everyone left');
+      setStatus('Waiting for ' + partnerDefault() + '…', 'wait');
+      chatNote(partnerDefault() + ' disconnected');
       renderHero();
     } else {
-      chatNote('Connection lost, reconnecting…');
-      setStatus('Connection lost. Reconnecting…', 'wait');
-      renderHero(); setHero('Reconnecting…', 'Lost the connection', 'Trying to get back into the room.', { warn: true, pulse: true });
+      chatNote('Reconnecting…');
+      setStatus('Reconnecting…', 'wait');
+      renderHero();
+      setHero('Reconnecting…', 'Lost connection for a moment', 'Getting you back in…', { warn: true, pulse: true });
       reconnect();
     }
   }
 
   // ---------- room password ----------
-  // The creator picks it; the hub checks it on every hello. Kept per room on this device so a refresh
-  // gets back in, and put in the invite link's #hash (never sent to the signaling server).
   let roomPass = '';
   const passKey = code => 'cvp-pass-' + code;
   const savedPass = code => { try { return localStorage.getItem(passKey(code)) || ''; } catch (_) { return ''; } };
@@ -655,20 +924,20 @@
     if (hubConn) { try { hubConn.close(); } catch (_) {} hubConn = null; }
     savePass(roomCode, '');
     $('shareCard').classList.add('hidden');
+    $('connBar').classList.add('hidden');
     $('roomCard').classList.remove('hidden');
     $('codeInput').value = roomCode || '';
     $('passInput').value = '';
-    $('passHint').textContent = wrong ? 'Wrong password. Ask the room creator and try again.' : 'This room has a password. Type it and tap Join.';
+    $('passHint').textContent = wrong ? 'Wrong password. Please try again.' : 'This room has a password.';
     $('passHint').className = 'small warn';
-    setStatus(wrong ? 'Wrong password' : 'This room needs a password', '');
-    setHero('Locked room', wrong ? 'Wrong password' : 'This room has a password', 'Type the password and tap Join.', { warn: true });
+    setStatus(wrong ? 'Wrong password' : 'Password needed', '');
+    setHero('Locked room', wrong ? 'Wrong password' : 'Enter the room password', 'Type the password below and tap Join.', { warn: true });
     $('passBox').open = true;
     $('passInput').focus();
   }
 
   function rememberRoom(code, host) { try { localStorage.setItem('cvp-last-room', JSON.stringify({ code, host, at: Date.now() })); } catch (_) {} }
 
-  // PeerJS connection -> the small conn interface the hub and members use.
   function wrapPeerConn(conn, { onOpen, onData, onClose }) {
     const c = { send: s => conn.send(s), close: () => conn.close(), open: false };
     conn.on('open', () => { c.open = true; onOpen(c); });
@@ -680,39 +949,39 @@
 
   function hostRoom(code, attempt = 0, pass) {
     amHost = true;
+    roomCode = code;
     if (pass !== undefined) savePass(code, pass);
     roomPass = savedPass(code);
     rememberRoom(code, true);
     showCode(code);
     try { sessionStorage.setItem('cvp-host', code); } catch (_) {}
     if (params.has('test')) return testHub(code);
-    setStatus('Waiting for people to join…', 'wait');
+    setStatus('Waiting…', 'wait');
     if (peer) { try { peer.destroy(); } catch (_) {} }
     const me = peer = new Peer(PREFIX + code, { debug: 1 });
-    me.on('open', () => { log('room ready', code); if (!link) setStatus('Room ready. Waiting for people to join…', 'wait'); });
+    me.on('open', () => { log('room ready', code); if (!link) setStatus('Room ready', 'wait'); });
     me.on('connection', conn => wrapPeerConn(conn, { onOpen: () => {}, onData: hubData, onClose: hubRemove }));
-    me.on('disconnected', () => { if (!me.destroyed) { log('signaling lost, reconnecting'); setTimeout(() => { if (!me.destroyed && me.disconnected) me.reconnect(); }, 1000); } });
+    me.on('disconnected', () => { if (!me.destroyed) { setTimeout(() => { if (!me.destroyed && me.disconnected) me.reconnect(); }, 1000); } });
     me.on('error', e => {
       log('peer error', e.type);
       if (peer !== me) return;
       if (e.type === 'unavailable-id') {
-        // After a refresh the server can hold our old id for a few seconds: retry, then give up and make a new room.
-        if (attempt < 6) { setStatus('Reopening room…', 'wait'); setTimeout(() => hostRoom(code, attempt + 1, roomPass), 2500); }
+        if (attempt < 6) { setStatus('Reopening…', 'wait'); setTimeout(() => hostRoom(code, attempt + 1, roomPass), 2500); }
         else hostRoom(makeCode(), 0, roomPass);
       } else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' || e.type === 'socket-closed') {
-        if (!link) setStatus('Can\'t reach the connection server. Retrying…', 'wait');
+        if (!link) setStatus('Reconnecting…', 'wait');
         setTimeout(() => {
           if (peer !== me) return;
-          // If the server was unreachable before the room ever opened, PeerJS gives up on this peer: open the room again.
           if (me.destroyed) hostRoom(code, 0, roomPass);
           else if (me.disconnected) me.reconnect();
         }, 3000);
-      } else if (!link) setStatus('Connection error: ' + e.type + '. Refresh to try again.', '');
+      } else if (!link) setStatus('Connection issue', '');
     });
   }
 
   let roomCode = null, joinTries = 0, joinGaveUp = false, reconnect = () => {};
   function joinRoom(code, pass) {
+    amHost = false;
     roomCode = code;
     if (pass) savePass(code, pass);
     roomPass = savedPass(code);
@@ -724,24 +993,21 @@
     if (params.has('test')) return testMember(code);
     setStatus('Connecting…', 'wait');
     const me = peer = new Peer({ debug: 1 });
-    // Only one retry is ever pending. (Each attempt used to leave its own 20 s timer behind, and those
-    // later closed a newer attempt that was just coming up.)
     let retryTimer = null, attemptTimer = null;
     const retry = ms => { clearTimeout(retryTimer); retryTimer = setTimeout(tryConnect, ms); };
     const tryConnect = () => {
       clearTimeout(retryTimer); clearTimeout(attemptTimer);
       if (peer !== me || link || joinGaveUp) return;
-      if (me.destroyed) { joinRoom(code); return; } // the server was unreachable before we ever got an id: start over
+      if (me.destroyed) { joinRoom(code); return; }
       if (hubConn) { try { hubConn.close(); } catch (_) {} hubConn = null; }
-      if (me.disconnected) { me.reconnect(); return; } // 'open' calls us again
+      if (me.disconnected) { me.reconnect(); return; }
       const conn = me.connect(PREFIX + code, { reliable: true });
       hubConn = wrapPeerConn(conn, {
         onOpen: c => { clearTimeout(attemptTimer); joinTries = 0; heard(); c.send(JSON.stringify({ type: 'hello', id: myId, name: nickOrDefault(), pass: roomPass })); },
         onData: (c, d) => { if (hubConn === c) { heard(); memberData(d); } },
         onClose: c => { if (hubConn === c) { hubConn = null; if (link) onLinkClose(); else retry(2000); } },
       });
-      // Found the room but the direct link never came up: usually a strict network (mobile data / office wifi).
-      attemptTimer = setTimeout(() => { if (peer === me && !link && !joinGaveUp) { setStatus('Found the room but could not connect directly. Retrying… (same Wi-Fi helps)', 'wait'); tryConnect(); } }, 20000);
+      attemptTimer = setTimeout(() => { if (peer === me && !link && !joinGaveUp) { setStatus('Retrying…', 'wait'); tryConnect(); } }, 20000);
     };
     reconnect = (ms = 1000) => { joinTries = 0; retry(ms); };
     me.on('open', tryConnect);
@@ -750,17 +1016,46 @@
       log('peer error', e.type);
       if (peer !== me) return;
       if (e.type === 'peer-unavailable') {
-        // The room creator may not be online yet (or is reloading). Keep trying for about 2 minutes.
-        if (++joinTries <= 40) { setStatus(link ? 'Reconnecting…' : 'Waiting for the room creator to open the page…', 'wait'); retry(3000); }
-        else { joinGaveUp = true; setStatus('Room not found. Check the code, or ask for a new room.', ''); }
+        if (++joinTries <= 40) { setStatus(link ? 'Reconnecting…' : 'Waiting for room…', 'wait'); retry(3000); }
+        else { joinGaveUp = true; setStatus('Room not found', ''); setHero('Room not found', 'Check the code or ask for a new link', '', { warn: true }); }
       } else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' || e.type === 'socket-closed') {
-        if (!link) setStatus('Can\'t reach the connection server. Retrying…', 'wait');
+        if (!link) setStatus('Reconnecting…', 'wait');
         retry(3000);
-      } else if (!link) setStatus('Connection error: ' + e.type + '. Refresh to try again.', '');
+      } else if (!link) setStatus('Connection issue', '');
     });
   }
 
-  // Same-browser test transport (?test): one BroadcastChannel per member, like a data channel to the hub.
+  function leaveRoom() {
+    share.stop(true);
+    cam.stop(true);
+    joinGaveUp = true;
+    amHost = false;
+    roomCode = null;
+    link = null;
+    peers.clear();
+    stopClockSync();
+    if (hubConn) { try { hubConn.close(); } catch (_) {} hubConn = null; }
+    for (const [, mb] of members) { try { mb.conn.close(); } catch (_) {} }
+    members.clear();
+    if (testHubCh) { try { testHubCh.close(); } catch (_) {} testHubCh = null; }
+    if (testMemberCh) { try { testMemberCh.close(); } catch (_) {} testMemberCh = null; }
+    if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+    try { sessionStorage.removeItem('cvp-host'); } catch (_) {}
+    const u = new URL(location.href);
+    u.searchParams.delete('room'); u.searchParams.delete('host'); u.hash = '';
+    history.replaceState(null, '', u);
+    $('shareCard').classList.add('hidden');
+    $('connBar').classList.add('hidden');
+    $('roomCard').classList.remove('hidden');
+    showChat(false);
+    setStatus('Not connected', '');
+    renderHero();
+  }
+  $('leaveBtn').onclick = leaveRoom;
+  $('toggleInviteBtn').onclick = () => { inviteExpanded = !inviteExpanded; renderConnBar(); updateInvite(); };
+
+  // Same-browser test transport (?test)
+  let testHubCh = null, testMemberCh = null;
   function bcConn(name, { onData, onClose }) {
     const bc = new BroadcastChannel(name);
     const c = { send: s => bc.postMessage(s), close: () => { bc.postMessage('__bye'); bc.close(); } };
@@ -769,7 +1064,8 @@
     return c;
   }
   function testHub(code) {
-    const hub = new BroadcastChannel('cvp-' + code);
+    if (testHubCh) { try { testHubCh.close(); } catch (_) {} }
+    const hub = testHubCh = new BroadcastChannel('cvp-' + code);
     hub.onmessage = e => {
       if (e.data && e.data.k === 'knock') {
         bcConn('cvp-' + code + '-' + e.data.id, { onData: hubData, onClose: hubRemove });
@@ -779,7 +1075,8 @@
     hub.postMessage({ k: 'hub-up' });
   }
   function testMember(code) {
-    const hub = new BroadcastChannel('cvp-' + code);
+    if (testMemberCh) { try { testMemberCh.close(); } catch (_) {} }
+    const hub = testMemberCh = new BroadcastChannel('cvp-' + code);
     const knock = () => { if (!link) hub.postMessage({ k: 'knock', id: myId }); };
     hub.onmessage = e => {
       if (e.data && e.data.k === 'hub-up') knock();
@@ -799,20 +1096,20 @@
     $('shareCard').classList.remove('hidden');
     $('roomCard').classList.add('hidden');
     renderHero();
-    const u = new URL(location.href); u.searchParams.set('room', code);
+    const u = new URL(location.href);
+    u.searchParams.set('room', code);
+    ['host', 'url', 'text', 'title', 'repack', 'fbclid'].forEach(k => u.searchParams.delete(k));
     u.hash = roomPass ? 'k=' + encodeURIComponent(roomPass) : '';
     history.replaceState(null, '', u);
     $('passOut').classList.toggle('hidden', !roomPass);
-    $('passOut').textContent = roomPass ? (amHost ? `🔒 Password: ${roomPass} · The invite link already has it. If you share only the code, tell them the password too.` : '🔒 Password-protected room') : '';
+    $('passOut').textContent = roomPass ? (amHost ? `🔒 Password: ${roomPass} (included in the invite link)` : '🔒 Password-protected room') : '';
+    updateInvite();
   }
 
-  // ---------- clock sync (NTP style) ----------
-  // Everyone syncs their clock to the room creator's.
-  // offset = hubClock - localClock, picked from the sample with the lowest round trip.
-  let offset = 0, bestRtt = Infinity, rtt = 0, pingTimer = null, samples = [];
+  // ---------- clock sync ----------
+  let offset = 0, pingTimer = null, samples = [];
   function startClockSync() {
     let n = 0;
-    // Fast at first for a good clock estimate, then every 2 s: the pongs also tell us the link is alive.
     const ping = () => { link && link.send({ type: 'ping', t0: now(), to: hubIdGuess }); if (++n === 8) { clearInterval(pingTimer); pingTimer = setInterval(ping, PING_EVERY); } };
     pingTimer = setInterval(ping, 250); ping();
   }
@@ -822,13 +1119,11 @@
     samples.push({ r, off: m.t1 - (m.t0 + t2) / 2 });
     if (samples.length > 20) samples.shift();
     const best = samples.reduce((a, b) => (b.r < a.r ? b : a));
-    offset = best.off; bestRtt = best.r; rtt = r;
-    $('peerInfo').textContent = `Latency ${Math.round(r / 2)} ms one way`;
+    offset = best.off;
+    $('peerInfo').textContent = `· ${Math.round(r / 2)} ms`;
   }
+
   // ---------- link watchdog ----------
-  // A data channel can die without a 'close' event for a long time (Wi-Fi -> mobile data, phone locked,
-  // router hiccup). Members ping the hub every 2 s and the hub answers, so silence means the link is gone:
-  // the member reconnects, and the hub drops the member (they come back as the same person).
   const PING_EVERY = 2000, MEMBER_TIMEOUT = 8000, HUB_TIMEOUT = 15000;
   function dropHubLink(why) {
     log('link lost:', why);
@@ -841,74 +1136,69 @@
     const t = now(), slept = t - lastTick > 3000; lastTick = t;
     if (!link) return;
     if (slept) {
-      // Our own timers were frozen (phone locked, tab put to sleep), so the silence may be ours: give the
-      // link a few seconds to prove it's alive before giving up on it.
       if (amHost) for (const [, mb] of members) mb.at = Math.max(mb.at || 0, t - (HUB_TIMEOUT - 5000));
       else { lastHeard = Math.max(lastHeard, t - (MEMBER_TIMEOUT - 3000)); link.send({ type: 'ping', t0: t, to: hubIdGuess }); }
       return;
     }
-    if (!amHost) { if (hubConn && now() - lastHeard > MEMBER_TIMEOUT) dropHubLink('no reply from the room creator'); return; }
+    if (!amHost) { if (hubConn && now() - lastHeard > MEMBER_TIMEOUT) dropHubLink('timeout'); return; }
     for (const [id, mb] of [...members]) {
       if (now() - (mb.at || 0) <= HUB_TIMEOUT) continue;
-      log('link lost:', 'no reply from', mb.name || id);
+      log('link lost:', mb.name || id);
       try { mb.conn.close(); } catch (_) {}
       hubRemove(mb.conn);
     }
   }, 1000);
-  // Coming back to the page (unlocked phone, switched back from another app) or getting internet back:
-  // check the connection now instead of waiting for timeouts.
+
   function wakeUp(why) {
     if (!peer && !params.has('test')) return;
-    log('checking connection:', why);
+    log('wakeUp:', why);
     if (peer && !peer.destroyed && peer.disconnected) peer.reconnect();
-    if (amHost) return; // members come back to us by themselves
+    if (amHost) return;
     if (link && hubConn) {
-      lastHeard = Math.min(lastHeard, now() - (MEMBER_TIMEOUT - 3000)); // no answer within ~3 s: reconnect
+      lastHeard = Math.min(lastHeard, now() - (MEMBER_TIMEOUT - 3000));
       link.send({ type: 'ping', t0: now(), to: hubIdGuess });
     } else if (!link && !hubConn && !joinGaveUp && roomCode) reconnect(0);
   }
-  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeUp('page visible'); });
-  addEventListener('online', () => wakeUp('back online'));
-  addEventListener('pageshow', e => { if (e.persisted) wakeUp('page restored'); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeUp('visible'); });
+  addEventListener('online', () => wakeUp('online'));
+  addEventListener('pageshow', e => { if (e.persisted) wakeUp('pageshow'); });
 
-  // Times we send are on the room creator's clock ("room time"); the creator's offset is 0.
   const toLocal = roomTs => roomTs - offset;
   const roomNow = () => now() + offset;
 
   // ---------- playback sync ----------
-  // The sync code drives "media": the <video> element for local files, or the YouTube player.
   const yt = new CVPYouTube.YTMedia('ytPlayer');
   const webVideo = $('webVideo');
   const vimeo = new CVPWeb.VimeoMedia($('vimeoBox'));
-  let media = video;
+  let mode2 = 'yt';
+  let media = yt;
   const SOURCES = [video, yt, webVideo, vimeo];
   const onMedia = (ev, fn) => { for (const src of SOURCES) src.addEventListener(ev, e => { if (media === src) fn(e); }); };
-  const needsTap = () => media === video || media === webVideo; // our own <video>s; YouTube/Vimeo have their own play button
-  let isLeader = true;      // the last person who pressed play/pause/seek drives the heartbeat
-  let applyingRemote = 0;   // suppress echo of our own programmatic changes
-  let unlocked = false;     // mobile browsers need one tap before play() works
+  const needsTap = () => media === video || media === webVideo;
+  let isLeader = true;
+  let applyingRemote = 0;
+  let unlocked = false;
   let pendingState = null;
 
-  function sendState(why) {
+  function sendState(why, to) {
     if (!link || !media.src) return;
-    link.send({ type: 'state', why, paused: media.paused, pos: media.currentTime, at: roomNow(), name: media.dataset.name });
+    const msg = { type: 'state', why, paused: media.paused, pos: media.currentTime, at: roomNow(), name: media.dataset.name };
+    if (to) msg.to = to;
+    link.send(msg);
   }
-
   function expectedPos(m) {
     if (m.paused) return m.pos;
     return m.pos + (now() - toLocal(m.at)) / 1000 * (m.rate || 1);
   }
-
   function suppress(ms = media === yt ? 1500 : 600) { lastApplied = null; applyingRemote++; setTimeout(() => applyingRemote--, ms); }
 
   async function applyState(m) {
-    // A saved state from someone on a different video (common in a group) must not touch ours.
     if (m.name && myName() && !sameVideo(m.name, myName())) { if (pendingState === m) pendingState = null; return; }
     if (!media.src || media.readyState < 1) { pendingState = m; return; }
     if (!unlocked && !m.paused && needsTap()) { pendingState = m; showTap(true); return; }
     const target = expectedPos(m);
     const needSeek = Math.abs(media.currentTime - target) > (media.coarseRate ? 0.6 : 0.25);
-    if (!needSeek && m.paused === media.paused) { media.playbackRate = 1; return; } // already matching: don't mute our own events
+    if (!needSeek && m.paused === media.paused) { media.playbackRate = 1; return; }
     suppress();
     lastApplied = { paused: m.paused, pos: target, at: now(), until: now() + 2000 };
     if (needSeek) media.currentTime = Math.max(0, target);
@@ -919,51 +1209,49 @@
       catch (e) {
         log('play failed', e.name);
         if (e.name === 'NotAllowedError') { unlocked = false; pendingState = m; showTap(true); }
-        else setTimeout(() => { if (media.paused && !m.paused) { suppress(); media.play().catch(() => {}); } }, 300); // interrupted by a seek: retry
+        else setTimeout(() => { if (media.paused && !m.paused) { suppress(); media.play().catch(() => {}); } }, 300);
       }
     }
   }
 
-  // Follower nudges playback speed to stay within ~40 ms of the leader.
   function onHeartbeat(m) {
     if (!media.src || media.readyState < 2) return;
     if (isLeader) {
-      // Both think they lead (e.g. both started the next episode): the most recent action wins.
       if (!(m.since && toLocal(m.since) > leaderSince)) return;
       isLeader = false;
     }
     if (m.paused !== media.paused) return applyState(m);
     if (m.paused) return;
-    const drift = expectedPos(m) - media.currentTime; // + means we are behind
+    const drift = expectedPos(m) - media.currentTime;
     let action = 'in sync';
     if (media.coarseRate) {
-      // YouTube: no fine speed control, so only jump when clearly off.
       if (Math.abs(drift) > 0.7) { suppress(1200); lastApplied = { paused: false, pos: expectedPos(m) + 0.1, at: now(), until: now() + 2000 }; media.currentTime = lastApplied.pos; action = 'jumped'; }
-    } else if (Math.abs(drift) > 0.5) { suppress(); lastApplied = { paused: false, pos: expectedPos(m) + 0.05, at: now(), until: now() + 2000 }; media.currentTime = expectedPos(m) + 0.05; media.playbackRate = 1; action = 'jumped'; }
-    else if (Math.abs(drift) > 0.04) { media.playbackRate = 1 + Math.max(-0.08, Math.min(0.08, drift * 0.6)); action = 'adjusting'; }
-    else media.playbackRate = 1;
-    $('syncInfo').textContent = `Sync: ${action}, off by ${Math.round(drift * 1000)} ms`;
+    } else if (Math.abs(drift) > 0.5) {
+      suppress(); lastApplied = { paused: false, pos: expectedPos(m) + 0.05, at: now(), until: now() + 2000 };
+      media.currentTime = lastApplied.pos; media.playbackRate = 1; action = 'jumped';
+    } else if (Math.abs(drift) > 0.04) {
+      media.playbackRate = 1 + Math.max(-0.08, Math.min(0.08, drift * 0.6)); action = 'nudging';
+    } else media.playbackRate = 1;
+    $('syncInfo').textContent = `In sync (${action}, ${Math.round(drift * 1000)} ms)`;
   }
 
   setInterval(() => {
     if (link && isLeader && media.src && !media.paused) {
       link.send({ type: 'hb', paused: false, pos: media.currentTime, rate: media.playbackRate, at: roomNow(), name: media.dataset.name, since: leaderSince + offset });
-      $('syncInfo').textContent = 'Sync: you are leading';
+      $('syncInfo').textContent = 'Leading playback ♥';
     }
   }, 1000);
 
-  // Right after we apply the partner's state, our player fires its own play/pause/seek events.
-  // Skip those echoes, but still pass on a real tap that happens in the same moment.
   let lastApplied = null, leaderSince = 0;
   function isEcho(why) {
     const la = lastApplied;
-    if (!la || now() > la.until) return true; // other short local changes: always quiet
+    if (!la || now() > la.until) return true;
     if (why === 'seek') return Math.abs(media.currentTime - (la.paused ? la.pos : la.pos + (now() - la.at) / 1000)) < 1;
     return media.paused === la.paused;
   }
   function onLocalChange(why) {
     if (applyingRemote && isEcho(why)) return;
-    if (!unlocked) unlocked = true; // a real tap on the media controls counts
+    if (!unlocked) unlocked = true;
     isLeader = true; leaderSince = now();
     sendState(why);
   }
@@ -971,8 +1259,6 @@
   onMedia('pause', () => onLocalChange('pause'));
   onMedia('seeked', () => onLocalChange('seek'));
 
-  // If our side stalls (buffering), pause the partner until we recover.
-  // Only pause the partner if we're stuck loading for a while, not for a quick seek.
   let stallTimer = null, stalled = false;
   onMedia('waiting', () => {
     clearTimeout(stallTimer);
@@ -986,38 +1272,56 @@
     stalled = false;
   });
 
-  let sender = null; // the person the message being handled came from
+  // ---------- incoming messages (popup-free!) ----------
+  let sender = null;
   function handle(m) {
     const P = sender = m.from ? peerOf(m.from) : { presence: 'none' };
     if (m.type !== 'ping' && m.type !== 'pong' && m.type !== 'hb') P.at = now();
     switch (m.type) {
       case 'ping': if (amHost) link.send({ type: 'pong', t0: m.t0, t1: now(), to: m.from }); break;
       case 'pong': onPong(m); break;
-      case 'state': if (otherEpisode(m)) break;
-        if (m.why === 'sync' && m.paused && now() < autoStartUntil) break; // stale "paused" reply while we start the next episode
-        isLeader = false; log('remote', m.why, m.paused ? 'paused' : 'playing', m.pos.toFixed(2)); applyState(m); break;
+      case 'state':
+        if (otherEpisode(m)) break;
+        if (m.why === 'sync' && m.paused && now() < autoStartUntil) break;
+        isLeader = false;
+        applyState(m);
+        break;
       case 'hb': if (!otherEpisode(m)) onHeartbeat(m); break;
       case 'file':
         P.file = m; P.presence = 'idle'; P.cantPlay = null;
         if (P.missing && !sameVideo(P.missing, m.name)) P.missing = null;
-        renderHero(); renderEpisodes(); renderPeople(); break;
-      case 'left-yt': P.file = null; P.presence = 'browsing'; if (clash === 'flavours') clash = null; renderHero(); renderPeople(); break;
-      case 'presence': P.presence = m.state; renderHero(); renderPeople(); break;
-      case 'episode':
-        if (clash === 'flavours' && !sameVideo(m.name, myName() || '')) { P.file = { name: m.name }; renderHero(); break; }
-        onRemoteEpisode(m); break;
-      case 'yt': P.file = { name: 'yt:' + m.id, title: m.title || '' }; P.presence = 'idle';
-        if (!isGroup() && (!myName() || myName() === 'yt:' + m.id || clash !== 'flavours')) openYouTube(m.id);
-        renderHero(); renderPeople(); break;
-      case 'propose': onPropose(m); break;
+        renderHero(); renderEpisodes(); break;
+      case 'presence': P.presence = m.state; renderHero(); break;
+      case 'episode': onRemoteEpisode(m); break;
+      case 'yt': {
+        const name = 'yt:' + m.id;
+        P.file = { name, title: m.title || '' }; P.presence = 'idle';
+        const mine = myName();
+        // Auto-follow seamlessly if nothing is loaded or we are already in stream/YouTube mode.
+        if (!mine || isStreamName(mine)) {
+          if (mine !== name) toast(`${who(m.from)} put on ${m.title || 'a YouTube video'}`);
+          openYouTube(m.id);
+        } else {
+          toast(`${who(m.from)} picked ${m.title || 'a YouTube video'}`);
+        }
+        renderHero();
+        break;
+      }
+      case 'stream': {
+        P.file = { name: m.name, title: m.title || '' }; P.presence = 'idle';
+        const mine = myName();
+        if (!mine || isStreamName(mine)) {
+          if (mine !== m.name) toast(`${who(m.from)} started ${m.title || 'a video link'}`);
+          openStream(m.name);
+        } else {
+          toast(`${who(m.from)} picked ${m.title || 'a video link'}`);
+        }
+        renderHero();
+        break;
+      }
       case 'rtc': case 'share-end': share.handle(m).catch(e => log('share', e.message || e)); break;
       case 'share-ask': toast(`${who(m.from)} asked to pause ⏸`); break;
-      case 'stream': P.file = { name: m.name, title: m.title || '' }; P.presence = 'idle';
-        if (!isGroup() && myName() !== m.name && clash !== 'flavours') openStream(m.name);
-        renderHero(); renderPeople(); break;
-      case 'answer': onAnswer(m); break;
-      case 'final': onFinal(m); break;
-      case 'gave-in': clash = null; closeModal(); toast('Your partner gave in and is joining you 💕'); renderHero(); break;
+      case 'cam-rtc': case 'cam-state': case 'cam-end': cam.handle(m).catch(e => log('cam', e.message || e)); break;
       case 'heart': floatHearts(); break;
       case 'chat': chatReceive(m); break;
       case 'typing': chatTyping(m.on, m.from); break;
@@ -1026,14 +1330,10 @@
     }
   }
 
-
-  // ---------- local files ----------
-  // Files the browser can open itself play directly. Others (like MKV in Safari) are
-  // repackaged to MP4 on the fly, on this device, by mkv.js.
+  // ---------- local files (Video & Music) ----------
   let currentFile = null, repack = null, mode = 'native';
   const needsRepack = f => params.has('repack') || (/\.(mkv|mk3d)$/i.test(f.name) && !video.canPlayType('video/x-matroska'));
   function setFileMsg(text, warn) { $('fileInfo').textContent = text; $('fileInfo').className = 'small' + (warn ? ' warn' : ''); }
-  // Phones block playback that wasn't started by a tap. Ask for one tap on the visible player.
   function showTap(show) {
     $('tapOverlay').classList.toggle('show', show && mode2 === 'video');
     $('tapOverlay2').classList.toggle('show', show && mode2 === 'music');
@@ -1044,26 +1344,25 @@
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const MEDIA_EXT = /\.(mp4|m4v|mkv|mk3d|webm|mov|avi|ts|m2ts|wmv|ogv|mp3|m4a|aac|flac|wav|ogg|oga|opus|wma|aiff?)$/i;
   let playlist = [], epIndex = -1, autoPlayNext = false, autoStartUntil = 0;
-  // The person the banner talks about: the only other person, or in a group whoever picked something last.
   const NOBODY = { presence: 'none', file: null, cantPlay: null, missing: null, name: '', at: 0 };
   function focus() {
-    let best = null;
-    for (const p of peers.values()) if (!best || (p.file && !best.file) || (!!p.file === !!best.file && p.at > best.at)) best = p;
-    return best || NOBODY;
+    for (const p of peers.values()) return p;
+    return NOBODY;
   }
 
-  // Folder buttons: a folder picker on computers, a multi-file picker on phones (iOS can't pick folders).
   if (!isMobile && 'webkitdirectory' in document.createElement('input')) { $('seriesInput').webkitdirectory = true; $('albumInput').webkitdirectory = true; }
   else { $('seriesLabel').textContent = '📁 Several episodes'; $('albumLabel').textContent = '💿 Several songs'; }
 
   function loadFile(f) {
-    setMode(isAudio(f.name) ? 'music' : 'video', false);
+    const audio = isAudio(f.name);
+    setMode(audio ? 'music' : 'video', false);
     currentFile = f;
     if (repack) { repack.destroy(); repack = null; }
     if (video.src && mode === 'native') URL.revokeObjectURL(video.src);
     video.dataset.name = f.name; video.dataset.size = f.size;
-    if (!isAudio(f.name)) $('stage').classList.remove('hidden');
-    if (!unlocked && !isAudio(f.name)) showTap(true); // the music player's own play button counts as the tap
+    $('stage').classList.toggle('hidden', audio);
+    $('vidFsRow').classList.toggle('hidden', audio || !document.fullscreenEnabled);
+    if (!unlocked && !audio) showTap(true);
     setFileMsg(f.name + ': loading…');
     renderMusic();
     if (needsRepack(f)) startRepack(f);
@@ -1071,7 +1370,6 @@
     renderHero();
   }
 
-  // A fresh pick (not just the next episode) may clash with what the partner is on.
   function pickSingle(f) {
     playlist = []; epIndex = -1; renderEpisodes();
     loadFile(f);
@@ -1081,7 +1379,6 @@
     const files = [...list].filter(f => MEDIA_EXT.test(f.name) && !f.name.startsWith('.'));
     if (!files.length) { setFileMsg('No video or music files found in that selection.', true); return sendPresence('idle'); }
     playlist = sortEpisodes(files);
-    // Start where the partner is, if we have that one; else the first.
     const fp = focus();
     let i = fp.file ? findEpisode(parseTitle(fp.file.name), fp.file.name) : -1;
     if (i >= 0) { playEpisode(i, { announce: false }); sendFileInfoSoon(); return; }
@@ -1092,16 +1389,14 @@
   $('songInput').addEventListener('change', e => { const f = e.target.files[0]; if (f) pickSingle(f); else sendPresence('idle'); e.target.value = ''; });
   $('seriesInput').addEventListener('change', e => { pickMany(e.target.files); e.target.value = ''; });
   $('albumInput').addEventListener('change', e => { pickMany(e.target.files); e.target.value = ''; });
-  function sendFileInfoSoon() { setTimeout(sendFileInfo, 300); }
+  function sendFileInfoSoon() { setTimeout(() => sendFileInfo(), 300); }
 
-  // "Your partner is looking for something": tell them when we open a picker, and when we back out of it.
   for (const id of ['fileInput', 'seriesInput', 'songInput', 'albumInput']) {
     $(id).addEventListener('click', () => { sendPresence('browsing'); armPickerFallback(); });
     $(id).addEventListener('cancel', () => sendPresence('idle'));
   }
   let pickerTimer = null;
   function armPickerFallback() {
-    // Some browsers don't fire "cancel": when focus comes back with nothing picked, we're done browsing.
     const onFocus = () => { clearTimeout(pickerTimer); pickerTimer = setTimeout(() => sendPresence('idle'), 1500); window.removeEventListener('focus', onFocus); };
     window.addEventListener('focus', onFocus);
   }
@@ -1137,18 +1432,19 @@
     other.classList.add('hidden'); other.innerHTML = '';
     ul.classList.toggle('hidden', !playlist.length);
     ul.innerHTML = '';
-    const others = [...peers.values()].filter(p => p.file);
+    const p = focus();
     playlist.forEach((e, i) => {
       const li = document.createElement('li');
       if (i === epIndex) li.className = 'current';
       const b = document.createElement('button');
+      b.type = 'button';
       const tag = e.t.kind === 'series' ? e.t.key : String(i + 1).padStart(2, '0');
       const name = e.t.kind === 'series' ? (e.t.episodeTitle || 'Episode ' + e.t.episode) : e.t.kind === 'music' ? label(e.t) : e.file.name;
-      const here = others.filter(p => findEpisodeIn(e, p.file.name)).map(p => isGroup() ? p.name : 'partner');
+      const here = p.file && findEpisodeIn(e, p.file.name) ? [partnerDefault()] : [];
       b.innerHTML = `<span class="tag"></span><span class="nm"></span><span class="who"></span>`;
       b.querySelector('.tag').textContent = tag;
       b.querySelector('.nm').textContent = name;
-      b.querySelector('.who').textContent = [...(i === epIndex ? ['you'] : []), ...here].join(' + ');
+      b.querySelector('.who').textContent = [...(i === epIndex ? [nickOrDefault()] : []), ...here].join(' + ');
       b.onclick = () => playEpisode(i, { announce: true, autoplay: !video.paused });
       li.appendChild(b); ul.appendChild(li);
     });
@@ -1159,18 +1455,14 @@
     return e.file.name === name || label(e.t).toLowerCase() === label(t).toLowerCase();
   }
 
-  // Next episode / song starts by itself, for both of you.
   video.addEventListener('ended', () => {
     if (playlist.length && epIndex + 1 < playlist.length) playEpisode(epIndex + 1, { announce: true, autoplay: true });
   });
 
   function onRemoteEpisode(m) {
-    const P = sender, prev = P.file && P.file.name, mine = myName();
+    const P = sender;
     P.file = { name: m.name, duration: 0 };
     P.presence = 'idle';
-    renderPeople();
-    // In a group, only follow someone to the next episode if we were watching the same thing.
-    if (isGroup() && mine && !(prev && sameVideo(prev, mine))) { renderHero(); renderEpisodes(); return; }
     if (!playlist.length) { renderHero(); return; }
     const i = findEpisode(parseTitle(m.name), m.name);
     if (i < 0) { P.missing = m.name; renderHero(); renderEpisodes(); return; }
@@ -1178,11 +1470,11 @@
     else { renderHero(); renderEpisodes(); }
   }
 
-  // ---------- the music player ----------
+  // ---------- music player ----------
   function renderMusic() {
     const song = currentFile && isAudio(currentFile.name) ? parseTitle(currentFile.name) : null;
     $('mTitle').textContent = song ? song.title : 'Pick a song';
-    $('mArtist').textContent = song ? (song.artist || 'Unknown artist') : 'and listen together 💕';
+    $('mArtist').textContent = song ? (song.artist || 'listen together ♥') : 'listen together ♥';
     $('vinylLabel').textContent = song ? (song.title.trim()[0] || '♪').toUpperCase() : '♪';
     const playing = media === video && song && !video.paused;
     $('musicCard').classList.toggle('playing', !!playing);
@@ -1208,7 +1500,6 @@
   };
   $('mNext').onclick = () => { if (epIndex >= 0 && epIndex + 1 < playlist.length) playEpisode(epIndex + 1, { announce: true, autoplay: !video.paused }); };
 
-  // Hearts: a little "I love this one" that floats up on both screens.
   function floatHearts(n = 8) {
     const box = $('hearts');
     for (let i = 0; i < n; i++) {
@@ -1222,25 +1513,31 @@
   }
   $('heartBtn').onclick = () => { floatHearts(); if (link) link.send({ type: 'heart' }); };
 
-  // ---------- tabs: Video / Music / YouTube ----------
-  let mode2 = 'video';
-  // The player each tab drives. Local video and music share one <video>.
-  let webKind = null; // 'video' (webVideo) or 'vimeo' while the Links tab has something loaded
+  // ---------- tabs ----------
+  let webKind = null;
   const mediaFor = m => m === 'yt' ? yt : m === 'web' ? (webKind === 'vimeo' ? vimeo : webVideo) : video;
-  function setMode(m, announce = true) {
+  function setMode(m) {
     if (m === mode2) return;
+    const prev = mode2;
     mode2 = m;
-    for (const [id, k] of [['modeVideo', 'video'], ['modeMusic', 'music'], ['modeYt', 'yt'], ['modeWeb', 'web']]) $(id).classList.toggle('on', m === k);
+    for (const [id, k] of [['modeVideo', 'video'], ['modeMusic', 'music'], ['modeYt', 'yt'], ['modeWeb', 'web']]) {
+      const btn = $(id);
+      btn.classList.toggle('on', m === k);
+      btn.setAttribute('aria-selected', m === k ? 'true' : 'false');
+    }
     $('videoPane').classList.toggle('hidden', m !== 'video');
     $('musicPane').classList.toggle('hidden', m !== 'music');
     $('ytPane').classList.toggle('hidden', m !== 'yt');
     $('webPane').classList.toggle('hidden', m !== 'web');
+    // Video and Music share <video id="video">; pause when switching between them.
+    if ((prev === 'video' && m === 'music') || (prev === 'music' && m === 'video')) {
+      if (video.src && !video.paused) { suppress(); video.pause(); }
+      const showVid = m === 'video' && currentFile && !isAudio(currentFile.name);
+      $('stage').classList.toggle('hidden', !showVid);
+      $('vidFsRow').classList.toggle('hidden', !showVid || !document.fullscreenEnabled);
+    }
     switchMedia(mediaFor(m));
     if (m === 'yt' && !browseLoaded) loadBrowse();
-    if (announce && link) {
-      const n = myName();
-      link.send(n ? { type: 'file', name: n, title: myTitle(), duration: media.duration || 0 } : { type: 'left-yt' });
-    }
     renderHero(); renderMusic();
   }
   function switchMedia(next) {
@@ -1254,9 +1551,11 @@
   $('modeYt').onclick = () => setMode('yt');
   $('modeWeb').onclick = () => setMode('web');
 
+  // ---------- YouTube ----------
   async function openYouTube(id) {
-    setMode('yt', false);
+    setMode('yt');
     $('ytInput').value = 'https://youtu.be/' + id;
+    $('clipBar').classList.add('hidden');
     if (yt.id === id) { renderHero(); if (link) link.send({ type: 'need-state' }); return; }
     $('ytInfo').textContent = 'Loading…'; $('ytInfo').className = 'small';
     try { await yt.load(id); }
@@ -1267,23 +1566,23 @@
     const id = CVPYouTube.parseId($('ytInput').value);
     if (!id) { $('ytInfo').textContent = "That doesn't look like a YouTube link."; $('ytInfo').className = 'small warn'; return; }
     openYouTube(id);
-    announcePick('yt:' + id, { how: 'paste' });
+    announcePick('yt:' + id);
   };
   $('ytInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('ytGo').click(); });
   yt.addEventListener('loadedmetadata', () => {
     $('ytInfo').textContent = (yt.dataset.title || 'YouTube video') + (yt.duration ? ' · ' + fmt(yt.duration) : '');
     $('ytInfo').className = 'small';
+    $('ytFsRow').classList.toggle('hidden', !document.fullscreenEnabled);
     if (link) { link.send({ type: 'file', name: yt.dataset.name, title: yt.dataset.title || '', duration: yt.duration }); link.send({ type: 'need-state' }); }
     renderHero();
   });
-  yt.addEventListener('error', e => { $('ytInfo').textContent = 'YouTube error ' + (e.detail && e.detail.code) + ': this video may not allow embedding on other sites.'; $('ytInfo').className = 'small warn'; });
+  yt.addEventListener('error', e => { $('ytInfo').textContent = 'YouTube error ' + (e.detail && e.detail.code) + ': this video may not allow embedding.'; $('ytInfo').className = 'small warn'; });
 
-  // ---------- Links tab: videos from other sites ----------
+  // ---------- Links tab ----------
   let webCleanup = null;
   function setWebMsg(t, warn) { $('webInfo').textContent = t; $('webInfo').className = 'small' + (warn ? ' warn' : ''); }
-  // name is 'web:<url>' or 'vimeo:<id>[/<hash>]'
   async function openStream(name) {
-    setMode('web', false);
+    setMode('web');
     if (myName() === name) { renderHero(); if (link) link.send({ type: 'need-state' }); return; }
     if (webCleanup) { webCleanup(); webCleanup = null; }
     if (name.startsWith('vimeo:')) {
@@ -1292,7 +1591,7 @@
       webKind = 'vimeo'; switchMedia(vimeo);
       $('webVideo').classList.add('hidden'); $('vimeoBox').classList.remove('hidden'); showTap(false);
       setWebMsg('Loading Vimeo…');
-      try { await vimeo.load({ id, hash }); } catch (e) { setWebMsg('Vimeo couldn\'t load this video: ' + (e.message || e), true); }
+      try { await vimeo.load({ id, hash }); } catch (e) { setWebMsg('Vimeo could not load this video: ' + (e.message || e), true); }
     } else {
       const url = name.slice(4);
       const info = CVPWeb.classify(url) || { kind: 'file', url, title: url };
@@ -1311,15 +1610,14 @@
   function pickLink() {
     const raw = $('webInput').value.trim();
     const info = CVPWeb.classify(raw);
-    if (!info) return setWebMsg('That doesn\'t look like a link.', true);
-    if (info.kind === 'youtube') { setMode('yt'); playLink(info.id, 'paste'); return; }
-    if (info.kind === 'drm') return setWebMsg(`${info.title} locks its videos (DRM), so they can't be played on other sites, including this one. Sorry!`, true);
+    if (!info) return setWebMsg('That does not look like a link.', true);
+    if (info.kind === 'youtube') { playLink(info.id); return; }
+    if (info.kind === 'drm') return setWebMsg(`${info.title} uses DRM protection, so it cannot play here. Use Share a tab instead if needed.`, true);
     const name = info.kind === 'vimeo' ? 'vimeo:' + info.id + (info.hash ? '/' + info.hash : '') : 'web:' + info.url;
     openStream(name);
-    if (info.kind !== 'page') return announcePick(name, { how: 'paste' });
-    // Might not be a video at all: only invite the partner once it actually loads.
-    setWebMsg('Trying… this looks like a web page rather than a video file, so it may not play.');
-    webVideo.addEventListener('loadedmetadata', () => { if (myName() === name) announcePick(name, { how: 'paste' }); }, { once: true });
+    if (info.kind !== 'page') return announcePick(name);
+    setWebMsg('Trying link…');
+    webVideo.addEventListener('loadedmetadata', () => { if (myName() === name) announcePick(name); }, { once: true });
   }
   $('webGo').onclick = pickLink;
   $('webInput').addEventListener('keydown', e => { if (e.key === 'Enter') pickLink(); });
@@ -1342,50 +1640,27 @@
     if (!webVideo.getAttribute('src') && !webCleanup) return;
     const info = CVPWeb.classify(webVideo.dataset.name.slice(4));
     streamFail(info && info.kind === 'page'
-      ? 'This is a web page, not a video. Open the video on that site, then copy the video\'s own address (usually ends in .mp4 or .m3u8).'
-      : 'This link didn\'t play. The site may block other sites from using its videos, or the link may have expired.');
+      ? 'This is a webpage link rather than a direct .mp4/.m3u8 video link.'
+      : 'This link could not play (blocked by the host site or expired).');
   });
-  webVideo.addEventListener('streamerror', e => streamFail('The stream didn\'t load (' + e.detail + '). The site may block other sites from using it, or the link expired.'));
-  vimeo.addEventListener('error', e => setWebMsg('Vimeo: ' + ((e.detail && e.detail.message) || 'this video can\'t be played here (it may be private or not allow embedding).'), true));
+  webVideo.addEventListener('streamerror', e => streamFail('Stream did not load (' + e.detail + ').'));
+  vimeo.addEventListener('error', e => setWebMsg('Vimeo: ' + ((e.detail && e.detail.message) || 'cannot embed this video.'), true));
 
-  // ---------- people in the room ----------
-  function renderPeople() {
-    const box = $('people'); if (!box) return;
-    box.innerHTML = '';
-    const mine = myName();
-    const chip = (name, st, me) => { const el = document.createElement('span'); if (me) el.className = 'me'; el.textContent = name; if (st) { const x = document.createElement('span'); x.className = 'st'; x.textContent = st; el.appendChild(x); } box.appendChild(el); };
-    const stOf = (file, presence) => file ? (mine && sameVideo(file.name, mine) ? '· with you' : '· ' + describe(file.name, file.title).title) : presence === 'browsing' ? '· looking…' : '';
-    chip(nickOrDefault() + ' (you)', '', true);
-    for (const p of peers.values()) chip(p.name || 'Guest', stOf(p.file, p.presence));
-    box.classList.toggle('hidden', !link);
-  }
-  $('nameInput').value = myNick;
-  $('nameInput').placeholder = nickOrDefault();
-  $('nameInput').addEventListener('change', () => {
-    myNick = $('nameInput').value.trim().slice(0, 24);
-    try { localStorage.setItem('cvp-name', myNick); } catch (_) {}
-    $('nameInput').placeholder = nickOrDefault();
-    if (amHost && members.size) syncRoster(null, null);
-    else if (link) link.send({ type: 'name', name: nickOrDefault(), to: hubIdGuess });
-    renderPeople();
-  });
-
-  // ---------- Chat: messages go over the same device-to-device link, kept only in this page ----------
-  const chat = { open: false, unread: 0, typingTimer: null, sentTyping: 0, peekTimer: null };
-  const EMOJIS = ['❤️', '😂', '😮', '😢', '🔥', '👍', '🍿', '😘'];
+  // ---------- Chat ----------
+  const chat = { open: false, unread: 0, sentTyping: 0, peekTimer: null };
+  const EMOJIS = ['❤️', '😘', '😂', '🥰', '😮', '😢', '🍿', '🔥'];
   $('chatEmojis').innerHTML = EMOJIS.map(e => `<button type="button">${e}</button>`).join('');
   const clock = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   const onlyEmoji = t => /^(\p{Extended_Pictographic}|\p{Emoji_Component}|\u200d|\ufe0f|\s){1,8}$/u.test(t) && !/^[\d#*\s]+$/.test(t);
-  function chatAdd(text, who, at, name) {
+  function chatAdd(text, cls, at) {
     const el = document.createElement('div');
-    el.className = 'cm ' + who + (onlyEmoji(text) ? ' big' : '');
-    if (name) { const n = document.createElement('span'); n.className = 'nm'; n.textContent = name; el.appendChild(n); }
+    el.className = 'cm ' + cls + (onlyEmoji(text) ? ' big' : '');
     el.appendChild(document.createTextNode(text));
     const t = document.createElement('span'); t.className = 't'; t.textContent = clock(at); el.appendChild(t);
     const box = $('chatMsgs');
     const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
     box.appendChild(el);
-    if (atBottom || who === 'me') box.scrollTop = box.scrollHeight;
+    if (atBottom || cls === 'me') box.scrollTop = box.scrollHeight;
   }
   function chatNote(text) { const el = document.createElement('div'); el.className = 'cm-note'; el.textContent = text; $('chatMsgs').appendChild(el); $('chatMsgs').scrollTop = 1e9; }
   function chatSend(text) {
@@ -1400,20 +1675,20 @@
     chatTyping(false, m.from);
     const text = String(m.text || '').slice(0, 500);
     if (!text) return;
-    chatAdd(text, 'them', Date.now(), isGroup() ? nameOf(m.from) : '');
+    chatAdd(text, 'them', Date.now());
     if (!chat.open) {
       chat.unread++; renderChatBadge();
-      const peek = $('chatPeek'); peek.textContent = (isGroup() ? nameOf(m.from) + ': ' : '') + text; peek.classList.remove('hidden');
+      const peek = $('chatPeek'); peek.textContent = who(m.from) + ': ' + text; peek.classList.remove('hidden');
       clearTimeout(chat.peekTimer); chat.peekTimer = setTimeout(() => peek.classList.add('hidden'), 5000);
     }
     if (onlyEmoji(text) && /❤|😘|😍|🥰/.test(text)) floatHearts();
   }
-  const typers = new Map(); // id -> timer
+  const typers = new Map();
   function chatTyping(on, id = '') {
     clearTimeout(typers.get(id)); typers.delete(id);
     if (on) typers.set(id, setTimeout(() => chatTyping(false, id), 6000));
     const names = [...typers.keys()].filter(i => peers.has(i)).map(i => nameOf(i));
-    $('chatTyping').textContent = !names.length ? '' : !isGroup() ? 'Your partner is typing…' : names.length === 1 ? `${names[0]} is typing…` : `${names.join(', ')} are typing…`;
+    $('chatTyping').textContent = names.length ? `${names[0]} is typing…` : '';
   }
   function renderChatBadge() { $('chatBadge').textContent = chat.unread > 9 ? '9+' : chat.unread; $('chatBadge').classList.toggle('hidden', !chat.unread); }
   function setChatOpen(open) {
@@ -1422,28 +1697,112 @@
     $('chatPeek').classList.add('hidden');
     if (open) { chat.unread = 0; renderChatBadge(); $('chatMsgs').scrollTop = 1e9; if (matchMedia('(pointer:fine)').matches) $('chatInput').focus(); }
   }
-  function showChat(on) {
-    $('chatRoot').classList.toggle('hidden', !on);
-    if (!on) setChatOpen(false);
-  }
+  function showChat(on) { $('chatRoot').classList.toggle('hidden', !on); if (!on) setChatOpen(false); }
   $('chatFab').onclick = () => setChatOpen(!chat.open);
   $('chatPeek').onclick = () => setChatOpen(true);
   $('chatClose').onclick = () => setChatOpen(false);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && chat.open) setChatOpen(false); });
   $('chatForm').onsubmit = e => { e.preventDefault(); chatSend($('chatInput').value); $('chatInput').value = ''; };
   $('chatEmojis').onclick = e => { if (e.target.tagName === 'BUTTON') chatSend(e.target.textContent); };
   $('chatInput').addEventListener('input', () => {
     if (!link) return;
-    const now = Date.now();
-    if ($('chatInput').value && now - chat.sentTyping > 3000) { link.send({ type: 'typing', on: true }); chat.sentTyping = now; }
+    const nowMs = Date.now();
+    if ($('chatInput').value && nowMs - chat.sentTyping > 3000) { link.send({ type: 'typing', on: true }); chat.sentTyping = nowMs; }
   });
-  // Keep the chat visible over our own full screen views.
   document.addEventListener('fullscreenchange', () => {
     const fs = document.fullscreenElement;
-    const root = $('chatRoot');
-    (fs && fs.tagName !== 'VIDEO' && fs.tagName !== 'IFRAME' ? fs : document.body).appendChild(root);
+    const target = fs && fs.tagName !== 'VIDEO' && fs.tagName !== 'IFRAME' ? fs : document.body;
+    target.appendChild($('chatRoot'));
+    target.appendChild($('camDock'));
   });
+  $('vidFullBtn').onclick = () => { const s = $('stage'); if (s.requestFullscreen) s.requestFullscreen().catch(() => {}); };
+  $('ytFullBtn').onclick = () => { const w = $('ytWrap'); if (w.requestFullscreen) w.requestFullscreen().catch(() => {}); };
 
-  // ---------- Share a tab: live screen from one partner to the other ----------
+  // ---------- Two-way Cam & Voice call ----------
+  const camRemote = $('camRemote'), camLocal = $('camLocal'), camDock = $('camDock');
+  function renderCam() {
+    const active = cam.active;
+    camDock.classList.toggle('hidden', !active);
+    const rs = cam.remoteState;
+    const showRemoteVid = rs.active && rs.cam && cam.remoteStream && cam.remoteStream.getVideoTracks().length > 0;
+    camRemote.classList.toggle('hidden', !showRemoteVid);
+    $('camAvatar').classList.toggle('hidden', showRemoteVid);
+    if (!showRemoteVid) {
+      const pName = partnerDefault();
+      $('camBadge').textContent = pName[0].toUpperCase();
+      $('camLabel').textContent = rs.active ? `${pName} · ${rs.mic ? 'speaking' : 'muted'}` : `Waiting for ${pName}…`;
+    }
+    const showLocalVid = !!cam.localStream && cam.camOn;
+    camLocal.classList.toggle('hidden', !showLocalVid);
+    $('camFlipBtn').classList.toggle('hidden', !(showLocalVid && isMobile));
+
+    $('camStartBtn').classList.toggle('on', cam.camOn);
+    $('camStartBtn').textContent = cam.camOn ? '📹 Cam on' : '📹 Cam';
+    $('micStartBtn').classList.toggle('on', !!cam.localStream && cam.micOn);
+    $('micStartBtn').textContent = !cam.localStream ? '🎙 Mic' : (cam.micOn ? '🎙 On' : '🔇 Muted');
+
+    $('camMicBtn').classList.toggle('off', !cam.micOn);
+    $('camMicBtn').textContent = cam.micOn ? '🎙' : '🔇';
+    $('camVidBtn').classList.toggle('off', !cam.camOn);
+  }
+  cam.addEventListener('change', renderCam);
+  cam.addEventListener('info', e => toast(e.detail));
+  cam.addEventListener('trouble', e => toast(e.detail));
+  cam.addEventListener('local-stream', e => { camLocal.srcObject = e.detail; if (e.detail) camLocal.play().catch(() => {}); renderCam(); });
+  cam.addEventListener('remote-stream', async e => {
+    camRemote.srcObject = e.detail;
+    renderCam();
+    if (!e.detail) { $('camTap').classList.remove('show'); return; }
+    camRemote.muted = false;
+    try { await camRemote.play(); $('camTap').classList.remove('show'); }
+    catch (_) { $('camTap').classList.add('show'); }
+  });
+  $('camTapBtn').onclick = () => { camRemote.muted = false; camRemote.play().catch(() => {}); $('camTap').classList.remove('show'); };
+
+  async function startOrToggleCam() {
+    if (!link) return toast('Connect together first.');
+    try { await cam.toggleCam(); }
+    catch (e) { toast(e.name === 'NotAllowedError' ? 'Allow camera & mic access in your browser.' : (e.message || 'Could not start camera.')); }
+  }
+  async function startOrToggleMic() {
+    if (!link) return toast('Connect together first.');
+    try { await cam.toggleMic(); }
+    catch (e) { toast(e.name === 'NotAllowedError' ? 'Allow microphone access in your browser.' : (e.message || 'Could not start mic.')); }
+  }
+  $('camStartBtn').onclick = startOrToggleCam;
+  $('camVidBtn').onclick = startOrToggleCam;
+  $('micStartBtn').onclick = startOrToggleMic;
+  $('camMicBtn').onclick = startOrToggleMic;
+  $('camFlipBtn').onclick = () => cam.flipCam().catch(() => {});
+  $('camSizeBtn').onclick = () => camDock.classList.toggle('big');
+  $('camEndBtn').onclick = () => cam.stop(true);
+
+  // Draggable floating cam bubble (so it never covers subtitles).
+  (() => {
+    let dragging = false, sx = 0, sy = 0, ox = 0, oy = 0;
+    const drag = $('camDrag');
+    drag.addEventListener('pointerdown', e => {
+      if (e.target.closest('button')) return;
+      dragging = true;
+      const r = camDock.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+      drag.setPointerCapture(e.pointerId);
+    });
+    drag.addEventListener('pointermove', e => {
+      if (!dragging) return;
+      const nx = Math.max(8, Math.min(window.innerWidth - camDock.offsetWidth - 8, ox + e.clientX - sx));
+      const ny = Math.max(8, Math.min(window.innerHeight - camDock.offsetHeight - 8, oy + e.clientY - sy));
+      camDock.style.left = nx + 'px';
+      camDock.style.top = ny + 'px';
+      camDock.style.right = 'auto';
+      camDock.style.bottom = 'auto';
+    });
+    const endDrag = () => { dragging = false; };
+    drag.addEventListener('pointerup', endDrag);
+    drag.addEventListener('pointercancel', endDrag);
+  })();
+
+  // ---------- Share a tab ----------
   const liveVideo = $('liveVideo');
   function renderLive() {
     const r = share.role;
@@ -1458,7 +1817,8 @@
   share.addEventListener('change', renderLive);
   share.addEventListener('trouble', e => { $('tabShareInfo').textContent = e.detail + ' Try again, or both join the same Wi-Fi.'; $('tabShareInfo').className = 'small warn'; });
   share.addEventListener('stream', async e => {
-    setMode('web', false);
+    if (liveVideo.srcObject === e.detail) return;
+    setMode('web');
     if (!media.paused) { suppress(); media.pause(); }
     liveVideo.srcObject = e.detail;
     renderLive();
@@ -1467,36 +1827,36 @@
     try { await liveVideo.play(); } catch (_) { liveVideo.muted = true; liveVideo.play().catch(() => {}); $('liveTap').classList.add('show'); }
   });
   $('liveTapBtn').onclick = () => { liveVideo.muted = false; liveVideo.play().catch(() => {}); $('liveTap').classList.remove('show'); };
-  // Full screen the wrapper (not the video) where possible, so the chat can sit on top.
   $('liveFull').onclick = () => { const w = $('liveWrap'); if (w.requestFullscreen) w.requestFullscreen().catch(() => {}); else if (liveVideo.webkitEnterFullscreen) liveVideo.webkitEnterFullscreen(); };
-  $('liveAsk').onclick = () => { if (link) { link.send({ type: 'share-ask', to: share.remoteFrom }); toast(isGroup() ? `Asked ${nameOf(share.remoteFrom)} to pause` : 'Asked your partner to pause'); } };
+  $('liveAsk').onclick = () => { if (link) { link.send({ type: 'share-ask', to: share.remoteFrom }); toast(`Asked ${partnerDefault()} to pause ⏸`); } };
   $('tabStopBtn').onclick = () => share.stop();
   $('tabShareBtn').onclick = async () => {
     const info = $('tabShareInfo');
-    if (!link) { info.textContent = 'Connect with someone first.'; info.className = 'small warn'; return; }
-    if (!CVPShare.canShare()) { info.textContent = 'This device can\'t share its screen (phones usually can\'t). Share from a computer, and watch here.'; info.className = 'small warn'; return; }
+    if (!link) { info.textContent = 'Connect together first.'; info.className = 'small warn'; return; }
+    if (!CVPShare.canShare()) { info.textContent = 'Sharing works from a computer browser.'; info.className = 'small warn'; return; }
     if (!media.paused) { suppress(); media.pause(); }
     try {
       const r = await share.start();
-      if (!r.audio) toast('No sound is being shared. Pick a Chrome tab and tick "tab audio" for sound.');
+      if (!r.audio) toast('Tip: tick "Share tab audio" for sound.');
     } catch (e) {
-      info.textContent = e.name === 'NotAllowedError' ? 'Sharing was cancelled.' : 'Couldn\'t start sharing: ' + (e.message || e.name);
+      info.textContent = e.name === 'NotAllowedError' ? 'Sharing cancelled.' : 'Could not start sharing: ' + (e.message || e.name);
       info.className = 'small warn';
     }
   };
 
-  // ---------- YouTube browse: trending + search ----------
+  // ---------- YouTube browse ----------
   let browseKind = 'videos', browseLoaded = false, browseQuery = '';
   async function loadBrowse() {
     browseLoaded = true;
     const grid = $('ytGrid');
-    $('browseInfo').textContent = browseQuery ? `Searching “${browseQuery}”…` : 'Loading what\'s trending…';
+    $('browseInfo').textContent = browseQuery ? `Searching “${browseQuery}”…` : 'Loading trending…';
     grid.innerHTML = '';
     try {
-      const { items, source } = await CVPBrowse.list(browseKind, browseQuery);
-      $('browseInfo').textContent = (browseQuery ? `Results for “${browseQuery}”` : (browseKind === 'music' ? 'Trending music' : 'Trending now') + ' · ' + CVPBrowse.region()) + (source !== 'api' ? ' · via a free mirror' : '');
+      const { items } = await CVPBrowse.list(browseKind, browseQuery);
+      $('browseInfo').textContent = browseQuery ? `Results for “${browseQuery}”` : (browseKind === 'music' ? 'Trending music' : 'Trending now');
       for (const it of items) {
         const b = document.createElement('button');
+        b.type = 'button';
         b.className = 'ytcard';
         b.innerHTML = '<div class="thumb"><img loading="lazy" alt=""><span class="dur"></span></div><div class="t"></div><div class="c"></div>';
         b.querySelector('img').src = it.thumb || `https://i.ytimg.com/vi/${it.id}/mqdefault.jpg`;
@@ -1509,8 +1869,8 @@
       }
       if (!items.length) $('browseInfo').textContent = 'Nothing found.';
     } catch (e) {
-      log('browse failed', e.message, e.cause ? e.cause.message : '');
-      $('browseInfo').textContent = 'Trending isn\'t available right now. Tap ▶ Open YouTube above, find a video, copy its link, and come back.';
+      log('browse failed', e.message);
+      $('browseInfo').textContent = 'Trending is unavailable right now — use ▶ Open YouTube above and paste a link.';
     }
   }
   function decodeHtml(t) { const el = document.createElement('textarea'); el.innerHTML = t; return el.value; }
@@ -1518,7 +1878,7 @@
     const title = decodeHtml(it.title);
     $('ytInput').value = 'https://youtu.be/' + it.id;
     openYouTube(it.id);
-    announcePick('yt:' + it.id, { title, how: 'browse' });
+    announcePick('yt:' + it.id, { title });
     $('ytStage').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
   document.querySelectorAll('.browse .chip').forEach(c => c.onclick = () => {
@@ -1529,192 +1889,82 @@
   $('ytSearchGo').onclick = () => { browseQuery = $('ytSearch').value.trim(); loadBrowse(); };
   $('ytSearch').addEventListener('keydown', e => { if (e.key === 'Enter') $('ytSearchGo').click(); });
 
-  // ---------- picking different things: decide together ----------
-  // States: null (in agreement), 'asking' (we proposed, waiting), 'asked' (partner proposed),
-  // 'final' (partner said no, our call), 'flavours' (agreed to disagree).
-  let clash = null;
-  const myName = () => (media === video ? currentFile && currentFile.name : media.src ? media.dataset.name : null);
+  // Load YouTube browse right away since YouTube is the default tab.
+  loadBrowse();
+
+  // ---------- seamless couple syncing (zero popups!) ----------
+  const myName = () => {
+    if (mode2 === 'video') return currentFile && !isAudio(currentFile.name) ? currentFile.name : null;
+    if (mode2 === 'music') return currentFile && isAudio(currentFile.name) ? currentFile.name : null;
+    return media.src ? media.dataset.name : null;
+  };
   const myTitle = () => (media === video ? '' : media.dataset.title || '');
   const isStreamName = n => /^(yt|web|vimeo):/.test(n || '');
   const nice = (name, title) => { const d = describe(name, title); return d.title + (d.t.kind === 'series' ? ' ' + d.t.key : ''); };
 
-  // how: 'paste' (link typed/pasted), 'browse' (picked from Trending/Search), or a file pick.
-  let inviteKind = null;
-  function announcePick(name, { title = '', how = '' } = {}) {
+  function announcePick(name, { title = '' } = {}) {
+    pendingShare = null;
     if (!link) return;
-    if (isGroup()) return groupPick(name, { title, how });
-    const theirs = focus().file && focus().file.name;
-    const isYt = name.startsWith('yt:'), isStream = isStreamName(name);
-    if (theirs && sameVideo(theirs, name)) { clash = null; link.send(isYt ? { type: 'yt', id: name.slice(3) } : isStream ? { type: 'stream', name } : { type: 'episode', name }); renderHero(); return; }
-    if (isStream || theirs) {
-      // YouTube picks always invite the partner ("party together?"); file picks ask only when they're on something else.
-      clash = 'asking'; inviteKind = isStream && !theirs ? 'party' : 'switch';
-      const send = t => link && link.send({ type: 'propose', name, title: t || '', how });
-      if (isYt && !title && yt.id === name.slice(3) && yt.dataset.title) title = yt.dataset.title;
-      if (isYt && !title) {
-        // Wait a moment for the video's title so the popup on their side can name it.
+    const isYt = name.startsWith('yt:');
+    const isStream = isStreamName(name);
+    if (isYt) {
+      const id = name.slice(3);
+      const sendYt = t => link && link.send({ type: 'yt', id, title: t || '' });
+      const known = title || (yt.id === id ? yt.dataset.title : '');
+      if (known) sendYt(known);
+      else {
         let sent = false;
-        const once = () => { if (sent) return; sent = true; send(yt.id === name.slice(3) ? yt.dataset.title : ''); };
-        yt.addEventListener('loadedmetadata', once, { once: true });
-        setTimeout(once, 3000);
-      } else if (isStream && !isYt && !title && !(media.dataset.name === name && media.dataset.title)) {
+        const onceFn = () => { if (sent) return; sent = true; sendYt(yt.id === id ? yt.dataset.title : ''); };
+        yt.addEventListener('loadedmetadata', onceFn, { once: true });
+        setTimeout(onceFn, 2000);
+      }
+    } else if (isStream) {
+      const sendStream = t => link && link.send({ type: 'stream', name, title: t || '' });
+      const known = title || (media.dataset.name === name ? media.dataset.title : '');
+      if (known) sendStream(known);
+      else {
         let sent = false;
-        const once = () => { if (sent) return; sent = true; send(media.dataset.name === name ? media.dataset.title : ''); };
-        media.addEventListener('loadedmetadata', once, { once: true });
-        setTimeout(once, 3000);
-      } else send(title || (media.dataset.name === name ? media.dataset.title : ''));
-      toast(inviteKind === 'party' ? 'Invited your partner to watch together 🎉' : `Asked your partner to switch to ${nice(name, title)}…`);
+        const onceFn = () => { if (sent) return; sent = true; sendStream(media.dataset.name === name ? media.dataset.title : ''); };
+        media.addEventListener('loadedmetadata', onceFn, { once: true });
+        setTimeout(onceFn, 2000);
+      }
     } else {
-      clash = null;
       link.send({ type: 'episode', name });
     }
     renderHero();
   }
 
-  // In a group nobody has to agree: everyone gets an invite and decides for themselves.
-  // People on the same thing stay in sync with each other; the rest carry on with their own.
-  function groupPick(name, { title = '', how = '' }) {
-    clash = null;
-    const others = [...peers.values()];
-    const isYt = name.startsWith('yt:'), isStream = isStreamName(name);
-    const msgSame = () => isYt ? { type: 'yt', id: name.slice(3) } : isStream ? { type: 'stream', name } : { type: 'episode', name };
-    if (others.every(p => p.file && sameVideo(p.file.name, name))) { link.send(msgSame()); renderHero(); return; }
-    if (!isStream && others.every(p => !p.file)) { link.send({ type: 'episode', name }); renderHero(); return; }
-    const send = t => link && link.send({ type: 'propose', name, title: t || '', how });
-    const known = title || (media.dataset.name === name ? media.dataset.title : '');
-    if (isStream && !known) {
-      let sent = false;
-      const once = () => { if (sent) return; sent = true; send(media.dataset.name === name ? media.dataset.title : ''); };
-      media.addEventListener('loadedmetadata', once, { once: true });
-      setTimeout(once, 3000);
-    } else send(known);
-    toast('Invited everyone to join you 🎉');
-    renderHero();
-  }
-  function onGroupPropose(m) {
-    const P = sender, mine = myName();
-    P.file = { name: m.name, title: m.title || '' }; P.presence = 'idle';
-    renderPeople(); renderHero();
-    const d = describe(m.name, m.title);
-    const yes = () => { link.send({ type: 'answer', accept: true, to: m.from }); followPartner(m.name, m.title); };
-    const no = () => { link.send({ type: 'answer', accept: false, name: mine, title: myTitle(), to: m.from }); };
-    if (mine && sameVideo(mine, m.name)) return;
-    if (!mine && !isStreamName(m.name)) { toast(`${P.name} picked ${nice(m.name, m.title)}. Pick the same file to join them.`); return; }
-    const what = /^a (YouTube|Vimeo) video$|^a video link$/.test(d.title) ? d.title : '“' + d.title + '”';
-    modal('🎉', `${P.name} wants everyone to ${d.verb} something`, `${what}${d.t.kind === 'series' ? ' (' + d.t.key + ')' : ''}${d.what.startsWith('from') ? ' (' + d.sub + ')' : ''}.${mine ? ` You're on ${nice(mine, myTitle())}.` : ''}`, [
-      { text: d.verb === 'listen to' ? 'Join them 🎧' : 'Join them 🎉', primary: true, on: yes },
-      { text: mine ? 'Keep mine' : 'Not now', on: no },
-    ]);
-  }
-
-  // Switch to whatever the partner is on.
   function followPartner(name, title) {
-    clash = null; closeModal();
     if (name.startsWith('yt:')) { openYouTube(name.slice(3)); return; }
     if (isStreamName(name)) { openStream(name); return; }
     const i = findEpisode(parseTitle(name), name);
     if (i >= 0) { playEpisode(i, { announce: false }); return; }
-    setMode(isAudio(name) ? 'music' : 'video', false);
-    toast(`Pick ${nice(name, title)} on this device to join in.`);
+    setMode(isAudio(name) ? 'music' : 'video');
+    toast(`Pick ${nice(name, title)} on this device to join.`);
     renderHero();
   }
-
-  const ytHead = how => how === 'browse' ? 'Your partner found something on YouTube' : how === 'share' ? 'Your partner shared a video' : 'Your partner pasted a link';
-  const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return 'a website'; } };
-  function onPropose(m) {
-    if (isGroup()) return onGroupPropose(m);
-    const partner = sender;
-    partner.file = { name: m.name, title: m.title || '' };
-    partner.presence = 'idle';
-    const mine = myName();
-    const isYt = isStreamName(m.name); // any link (YouTube, Vimeo, other sites) gets the party invite
-    const d = describe(m.name, m.title);
-    const verbBtn = d.verb === 'listen to' ? 'Listen to theirs' : 'Watch theirs';
-    if (mine && sameVideo(mine, m.name)) { link.send({ type: 'answer', accept: true }); followPartner(m.name, m.title); return; }
-    if (!mine && !isYt) { link.send({ type: 'answer', accept: true }); followPartner(m.name, m.title); return; } // nothing to argue about
-    clash = 'asked';
-    if (!mine) {
-      const head = ytHead(m.how);
-      modal('🎉', head, `Want to party together? They want to watch ${/^a (YouTube|Vimeo) video$|^a video link$/.test(d.title) ? d.title : '“' + d.title + '”'}${d.what.startsWith('from') ? ' (' + d.sub + ')' : ''}.`, [
-        { text: 'Let’s party! 🎉', primary: true, on: () => { link.send({ type: 'answer', accept: true }); followPartner(m.name, m.title); } },
-        { text: 'Not now', on: () => { clash = null; link.send({ type: 'answer', accept: false, name: null }); renderHero(); } },
-      ]);
-    } else {
-      const head = isYt ? ytHead(m.how) : 'Your partner picked something else';
-      modal(isYt ? '🎉' : '🤔', head, `${isYt ? 'Want to party together? ' : ''}They want to ${d.verb} ${d.title}${d.t.kind === 'series' ? ' (' + d.t.key + ')' : ''}. You're on ${nice(mine, myTitle())}.`, [
-        { text: verbBtn, primary: true, on: () => { link.send({ type: 'answer', accept: true }); followPartner(m.name, m.title); } },
-        { text: 'Keep mine', on: () => { clash = 'asking'; inviteKind = 'switch'; link.send({ type: 'answer', accept: false, name: mine, title: myTitle() }); toast('Waiting for your partner to decide…'); closeModal(); renderHero(); } },
-      ]);
-    }
-    renderHero();
-  }
-
-  function onAnswer(m) {
-    if (isGroup()) {
-      const n = nameOf(m.from);
-      toast(m.accept ? `${n} is joining you 🎉` : m.name ? `${n} is staying on ${nice(m.name, m.title)}` : `${n} said "not now"`);
-      return;
-    }
-    const partner = sender;
-    if (m.accept) { clash = null; closeModal(); toast('Your partner is joining you 🎉'); renderHero(); return; }
-    if (!m.name) { clash = null; closeModal(); toast('Your partner said "not now" 😅 Enjoy it solo for now.'); renderHero(); return; }
-    partner.file = { name: m.name, title: m.title || '' };
-    clash = 'final';
-    modal('🙈', 'Your partner wants to keep theirs', `They'd rather stay on ${nice(m.name, m.title)}. Watch theirs, or keep yours?`, [
-      { text: isAudio(m.name) ? 'OK, listen to theirs' : 'OK, watch theirs', primary: true, on: () => { link.send({ type: 'final', accept: true }); followPartner(m.name, m.title); } },
-      { text: 'Keep mine', on: () => { link.send({ type: 'final', accept: false }); differentFlavours(); } },
-    ]);
-    renderHero();
-  }
-
-  function onFinal(m) {
-    if (m.accept) { clash = null; closeModal(); toast('Your partner came over to yours 💕'); renderHero(); return; }
-    differentFlavours();
-  }
-
-  function differentFlavours() {
-    clash = 'flavours';
-    modal('🍦🍕', 'Oops! Different flavours today', "You both want your own thing. Each of you keeps playing your own for now, and either of you can give in anytime.", [
-      { text: 'Fine, I’ll watch theirs', primary: true, on: giveIn },
-      { text: 'Close', on: closeModal },
-    ]);
-    renderHero();
-  }
-  function giveIn() {
+  function switchToPartner() {
     const partner = focus();
     if (!partner.file) return;
-    if (!isGroup()) link && link.send({ type: 'gave-in' });
     followPartner(partner.file.name, partner.file.title);
   }
-  $('heroBtn').onclick = () => (heroAction || giveIn)();
+  $('heroBtn').onclick = () => (heroAction || switchToPartner)();
+
+  const hostOf = u => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (_) { return 'a website'; } };
 
   let toastTimer = null;
   function toast(text) {
     const t = $('toast'); t.textContent = text; t.classList.remove('hidden');
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 4000);
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.add('hidden'), 3600);
   }
-  function modal(emoji, title, text, buttons) {
-    $('mdEmoji').textContent = emoji; $('mdTitle').textContent = title; $('mdText').textContent = text;
-    const box = $('mdBtns'); box.innerHTML = '';
-    for (const b of buttons) {
-      const el = document.createElement('button');
-      el.textContent = b.text; if (!b.primary) el.className = 'ghost';
-      el.onclick = () => { closeModal(); b.on(); };
-      box.appendChild(el);
-    }
-    $('modal').classList.remove('hidden');
-  }
-  function closeModal() { $('modal').classList.add('hidden'); }
 
-  // Ignore play/pause/position from a partner who is playing something else (or mid-switch).
   function otherEpisode(m) {
-    if (clash === 'flavours' || clash === 'asking' || clash === 'asked' || clash === 'final') return true;
     const mine = myName();
     if (!m.name || !mine) return false;
     return !sameVideo(m.name, mine);
   }
 
-  // ---------- the big banner ----------
+  // ---------- status banner ----------
   function setHero(kicker, title, sub, opts = {}) {
     $('heroKicker').textContent = kicker;
     $('heroTitle').textContent = title;
@@ -1726,89 +1976,83 @@
     heroAction = opts.action || null;
     updateInvite();
   }
-  // Opens the right file picker so a partner can join with their own copy.
   const pickMyCopy = audio => { setMode(audio ? 'music' : 'video'); $(audio ? 'songInput' : 'fileInput').click(); };
   function describe(name, ytTitle) {
-    if (name.startsWith('yt:')) return { t: { kind: 'yt' }, title: ytTitle || 'a YouTube video', sub: 'YouTube', verb: 'watch', verbing: 'watching', what: 'on YouTube' };
-    if (name.startsWith('vimeo:')) return { t: { kind: 'vimeo' }, title: ytTitle || 'a Vimeo video', sub: 'Vimeo', verb: 'watch', verbing: 'watching', what: 'on Vimeo' };
+    if (name.startsWith('yt:')) return { t: { kind: 'yt' }, title: ytTitle || 'YouTube video', sub: 'YouTube', verb: 'watch', verbing: 'watching', what: 'on YouTube' };
+    if (name.startsWith('vimeo:')) return { t: { kind: 'vimeo' }, title: ytTitle || 'Vimeo video', sub: 'Vimeo', verb: 'watch', verbing: 'watching', what: 'on Vimeo' };
     if (name.startsWith('web:')) {
       const url = name.slice(4);
       const audio = /\.(mp3|m4a|aac|ogg|oga|opus|wav|flac)(\?|$)/i.test(url);
-      return { t: { kind: 'web' }, title: ytTitle || 'a video link', sub: hostOf(url), verb: audio ? 'listen to' : 'watch', verbing: audio ? 'listening to' : 'watching', what: 'from a link' };
+      return { t: { kind: 'web' }, title: ytTitle || 'video link', sub: hostOf(url), verb: audio ? 'listen to' : 'watch', verbing: audio ? 'listening to' : 'watching', what: 'from a link' };
     }
     const t = parseTitle(name);
     if (t.kind === 'music') return { t, title: t.title, sub: t.artist || 'Song', verb: 'listen to', verbing: 'listening to', what: '' };
     if (t.kind === 'series') return { t, title: t.show, sub: `Season ${t.season} · Episode ${t.episode}` + (t.episodeTitle ? ` · ${t.episodeTitle}` : ''), verb: 'watch', verbing: 'watching', what: 'the series' };
     return { t, title: t.title + (t.year ? ` (${t.year})` : ''), sub: 'Movie', verb: 'watch', verbing: 'watching', what: 'the movie' };
   }
-  const phrase = (who, d) => `${who} ${d.verbing} ${d.what}`.trim();
+  const phrase = (subject, d) => `${subject} ${d.verbing} ${d.what}`.trim();
   function sameVideo(a, b) {
     if (isStreamName(a) || isStreamName(b)) return a === b;
     const ta = parseTitle(a), tb = parseTitle(b);
     if (ta.kind === 'series' && tb.kind === 'series') return ta.season === tb.season && ta.episode === tb.episode;
     return a === b || label(ta).toLowerCase() === label(tb).toLowerCase();
   }
+
   function renderHero() {
     const mine = myName(), mineTitle = myTitle();
+    const partnerName = partnerDefault();
     if (!link) {
-      const waiting = $('shareCard') && !$('shareCard').classList.contains('hidden');
-      return setHero(waiting ? 'Room open' : 'Not connected', waiting ? 'Waiting for people to join…' : 'Create a room, or join one', waiting ? 'Share the link or the code below. Up to ' + MAX_PEOPLE + ' people can join.' : '', { pulse: waiting });
+      const waiting = !$('shareCard').classList.contains('hidden');
+      return setHero(
+        waiting ? 'Room ready' : 'Welcome ♥',
+        waiting ? `Waiting for ${partnerName} to join…` : 'Create a room, or enter the code',
+        waiting ? 'Send the WhatsApp invite or copy the link below.' : 'Just Vishal & Shristi — pick anything and watch in sync.',
+        { pulse: waiting }
+      );
     }
-    if (share.role === 'watching') return setHero(isGroup() ? `Live from ${nameOf(share.remoteFrom)} 🖥` : 'Live from your partner 🖥', 'You\'re watching their screen', share.remoteAudio ? 'With sound. They control play and pause.' : 'No sound is coming through. They need to share a Chrome tab with "tab audio" ticked.', { warn: !share.remoteAudio });
-    if (share.role === 'sharing') return setHero('You\'re sharing 🖥', isGroup() ? 'Everyone sees your tab live' : 'Your partner sees your tab live', share.local && share.local.getAudioTracks().length ? 'With sound. Play and pause on the site as usual.' : 'No sound is being shared. Share a Chrome tab and keep "tab audio" ticked.', { warn: !(share.local && share.local.getAudioTracks().length) });
-    if (isGroup()) return renderGroupHero(mine, mineTitle);
+    if (share.role === 'watching') return setHero(`Live from ${partnerName} 🖥`, `Watching ${partnerName}'s screen`, share.remoteAudio ? 'With sound.' : 'No sound — ask them to tick "Share tab audio".', { warn: !share.remoteAudio });
+    if (share.role === 'sharing') return setHero('Sharing live 🖥', `${partnerName} sees your tab`, share.local && share.local.getAudioTracks().length ? 'With sound. Control play & pause on that tab.' : 'No audio shared — tick "Share tab audio" for sound.', { warn: !(share.local && share.local.getAudioTracks().length) });
+
     const partner = focus();
-    if (clash === 'flavours' && partner.file && mine) {
-      return setHero('Oops!', 'Different flavours today 🍦🍕', `You're on ${nice(mine, mineTitle)}, your partner is on ${nice(partner.file.name, partner.file.title)}.`, { button: isAudio(partner.file.name) ? 'Listen to theirs instead' : 'Watch theirs instead' });
-    }
-    if (clash === 'asking' && inviteKind === 'party') return setHero('Party invite sent 🎉', 'Waiting for your partner…', `You invited them to watch ${mine ? nice(mine, mineTitle) : 'with you'}.`, { pulse: true });
-    if (clash === 'asking') return setHero('Waiting for your partner', 'Will they switch?', `You asked to switch to ${mine ? nice(mine, mineTitle) : 'your pick'}.`, { pulse: true });
-    if (clash === 'asked' || clash === 'final') return setHero('Decide together', 'You picked different things', 'Choose in the popup.', { pulse: true });
-    if (partner.presence === 'browsing') return setHero('Your partner', 'is looking for something to play…', mine ? 'You picked ' + describe(mine, mineTitle).title + '.' : '', { pulse: true });
-    if (partner.cantPlay) return setHero('Your partner', 'can\'t play their file', partner.cantPlay + ' needs to be converted to MP4 on their side.', { warn: true });
+    const pName = partner.name || partnerName;
+    if (partner.presence === 'browsing') return setHero(pName, 'is picking something to play…', mine ? 'You picked ' + describe(mine, mineTitle).title + '.' : '', { pulse: true });
+    if (partner.cantPlay) return setHero(pName, 'can’t play that file', partner.cantPlay + ' may need MP4 conversion.', { warn: true });
     if (partner.missing) {
       const d = describe(partner.missing);
-      return setHero('Your partner moved to', d.title, d.sub + ' · You don\'t have this one in your selection.', { warn: true });
+      return setHero(`${pName} moved to`, d.title, d.sub + ' · Not found in your folder.', { warn: true });
     }
     if (!partner.file) {
-      if (mine) { const d = describe(mine, mineTitle); return setHero('You picked', d.title, d.sub + ' · Waiting for your partner…' + (isStreamName(mine) ? '' : ' They pick the same file on their own device.'), { pulse: true }); }
-      if (mode2 !== 'yt') return setHero('Connected', 'Pick something to play', 'Easiest: a YouTube video, no files needed. For a movie or song, both of you need the file on your own device.', { button: '▶ Watch YouTube together', action: () => setMode('yt') });
-      return setHero('Connected', 'Pick something to play', 'Paste a YouTube link, or tap a video below. Your partner gets an invite.');
+      if (mine) {
+        const d = describe(mine, mineTitle);
+        return setHero('You picked', d.title, d.sub + ` · Waiting for ${pName}…`, { pulse: true });
+      }
+      return setHero('Connected ♥', 'Pick something to watch or listen', 'Choose YouTube, a movie, music, or a link below.');
     }
+
     const d = describe(partner.file.name, partner.file.title);
     if (!mine) {
-      if (isStreamName(partner.file.name)) return setHero(phrase('Your partner is', d), d.title, d.sub);
+      if (isStreamName(partner.file.name)) {
+        return setHero(phrase(`${pName} is`, d), d.title, d.sub, { button: 'Watch together' });
+      }
       const audio = isAudio(partner.file.name);
-      return setHero(phrase('Your partner is', d), d.title, d.sub + ` · Pick your own copy of this ${audio ? 'song' : 'file'} on this device to join in. Files are never sent between you.`, { button: audio ? '🎵 Pick my copy' : '📂 Pick my copy', action: () => pickMyCopy(audio) });
+      return setHero(phrase(`${pName} is`, d), d.title, d.sub + ` · Pick your copy to sync.`, { button: audio ? '🎵 Pick my copy' : '📂 Pick my copy', action: () => pickMyCopy(audio) });
     }
     if (!sameVideo(mine, partner.file.name)) {
-      return setHero(phrase('Your partner is', d), d.title, `${d.sub} · But you picked ${nice(mine, mineTitle)}. Pick the same one.`, { warn: true, button: isStreamName(partner.file.name) ? 'Watch theirs' : '' });
+      return setHero(
+        phrase(`${pName} is`, d),
+        d.title,
+        `${d.sub} · You're on ${nice(mine, mineTitle)}.`,
+        { warn: true, button: isStreamName(partner.file.name) ? `Switch to ${pName}'s pick` : '' }
+      );
     }
     let sub = d.sub;
-    if (media === video && partner.file.duration && video.duration && Math.abs(video.duration - partner.file.duration) > 2) { sub += ' · Lengths differ a bit, so this may be a different version.'; }
-    return setHero(phrase('You\'re both', d), d.title, sub, { warn: sub.includes('differ') });
+    if (media === video && partner.file.duration && video.duration && Math.abs(video.duration - partner.file.duration) > 2) {
+      sub += ' · File lengths differ slightly.';
+    }
+    return setHero('Together ♥', d.title, sub, { warn: sub.includes('differ') });
   }
 
-  function renderGroupHero(mine, mineTitle) {
-    const all = [...peers.values()];
-    const n = all.length + 1;
-    if (mine) {
-      const d = describe(mine, mineTitle);
-      const with_ = all.filter(p => p.file && sameVideo(p.file.name, mine));
-      const elsewhere = all.filter(p => !p.file || !sameVideo(p.file.name, mine)).map(p => p.file ? `${p.name} is on ${nice(p.file.name, p.file.title)}` : p.presence === 'browsing' ? `${p.name} is looking for something` : `${p.name} hasn't picked yet`);
-      const kicker = with_.length ? (with_.length === all.length ? `All ${n} of you are ${d.verbing} ${d.what}`.trim() : `You + ${with_.map(p => p.name).join(', ')} ${d.verbing} ${d.what}`.trim()) : `You're ${d.verbing} ${d.what} on your own`.trim();
-      return setHero(kicker, d.title, [d.sub, ...elsewhere].join(' · '), { warn: !with_.length });
-    }
-    const f = focus();
-    if (f.file) {
-      const d = describe(f.file.name, f.file.title);
-      const count = all.filter(p => p.file && sameVideo(p.file.name, f.file.name)).length;
-      return setHero(phrase((count > 1 ? `${count} people are` : `${f.name} is`), d), d.title, d.sub + (isStreamName(f.file.name) ? '' : ' · Find the same file on this device to join in.'), { button: isStreamName(f.file.name) ? 'Join them' : '' });
-    }
-    const browsing = all.filter(p => p.presence === 'browsing').map(p => p.name);
-    return setHero(`Connected · ${n} people`, 'Pick something to play', browsing.length ? `${browsing.join(', ')} ${browsing.length > 1 ? 'are' : 'is'} looking for something…` : 'A movie, a series, music, a YouTube video or a link. Everyone gets an invite.');
-  }
-
+  // ---------- MKV repack fallback & media events ----------
   async function startRepack(f) {
     mode = 'repack';
     setFileMsg(f.name + ': preparing for this browser…');
@@ -1825,40 +2069,43 @@
       cantPlay(f.name, e.message);
     }
   }
-
   function showFileOk() {
     if (!video.duration || !currentFile) return;
     const note = repack && repack.audioNote;
     setFileMsg(`${currentFile.name} · ${fmt(video.duration)}` + (note ? ' · ' + note : ''), !!note);
     $('mDur').textContent = fmt(video.duration);
   }
-
   function cantPlay(name, why) {
-    setFileMsg(name + ': ' + (why || 'This browser can\'t play this format.') + ' Converting it to MP4 (H.264 video, AAC audio) works everywhere.', true);
-    if (isAudio(name)) { $('mArtist').textContent = 'This browser can\'t play this file format.'; }
+    setFileMsg(name + ': ' + (why || 'Cannot play this format here.'), true);
+    if (isAudio(name)) $('mArtist').textContent = 'Unsupported audio format.';
     showTap(false);
     if (link) link.send({ type: 'cant-play', name });
   }
-
   video.addEventListener('error', () => {
     if (!video.src || !video.error || !currentFile) return;
-    log('video error', video.error.code, video.error.message || '');
-    // Native playback failed: try repackaging before giving up (not for music).
-    if (mode === 'native' && !isAudio(currentFile.name)) { startRepack(currentFile); return; }
-    cantPlay(currentFile.name, 'This browser couldn\'t play this file.');
+    if (mode === 'native' && !isAudio(currentFile.name)) {
+      URL.revokeObjectURL(video.src);
+      startRepack(currentFile);
+      return;
+    }
+    cantPlay(currentFile.name, 'This browser could not play this file.');
   });
   video.addEventListener('loadedmetadata', () => {
     showFileOk();
     if (autoPlayNext) { autoPlayNext = false; video.play().catch(() => {}); }
     else if (pendingState && unlocked) { const p = pendingState; pendingState = null; applyState(p); }
-    sendFileInfo(); checkFiles();
+    sendFileInfo(); renderHero(); renderEpisodes();
     if (link) link.send({ type: 'need-state' });
   });
-  function sendFileInfo() { if (link && video.src && video.duration && media === video) link.send({ type: 'file', name: video.dataset.name, size: +video.dataset.size, duration: video.duration }); }
-  function checkFiles() { renderHero(); renderEpisodes(); }
+  function sendFileInfo(to) {
+    if (link && video.src && video.duration && media === video) {
+      const msg = { type: 'file', name: video.dataset.name, size: +video.dataset.size, duration: video.duration };
+      if (to) msg.to = to;
+      link.send(msg);
+    }
+  }
   const fmt = s => { s = Math.round(s || 0); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ':' + String(m).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 
-  // One tap unlocks programmatic play on iOS/Android, then catches up to the partner.
   document.querySelectorAll('.tapBtn').forEach(btn => btn.addEventListener('click', async () => {
     showTap(false);
     suppress(800);
@@ -1868,49 +2115,47 @@
     else if (link) link.send({ type: 'need-state' });
   }));
 
-  // ---------- YouTube without any key: use your own signed-in YouTube, then bring the link back ----------
-  let lookingOnYt = false, pendingShare = null;
+  // ---------- YouTube clipboard (non-blocking inline pill, no popup) ----------
+  let lookingOnYt = false, pendingShare = null, clipId = null;
   const firstUrl = t => (String(t || '').match(/https?:\/\/\S+/) || [String(t || '').trim()])[0];
   const linkId = t => CVPYouTube.parseId(firstUrl(t));
-  function playLink(id, how = 'paste') {
+  function playLink(id) {
     $('ytInput').value = 'https://youtu.be/' + id;
     setMode('yt');
     openYouTube(id);
-    announcePick('yt:' + id, { how });
+    announcePick('yt:' + id);
   }
   async function checkClipboard(fromTap) {
     let text = '';
     try { text = await navigator.clipboard.readText(); }
     catch (_) {
-      if (fromTap) { $('ytInput').focus(); toast('Couldn\'t read your clipboard. Long-press the link box and choose Paste.'); }
-      else toast('Copied a YouTube link? Tap 📋 Paste link.');
+      if (fromTap) { $('ytInput').focus(); toast('Long-press the link box and tap Paste.'); }
       return;
     }
     const id = linkId(text);
-    if (!id) { if (fromTap) toast('No YouTube link copied yet. In YouTube tap Share → Copy link.'); return; }
-    if (id === yt.id) { if (fromTap) toast('That video is already playing.'); return; }
+    if (!id) { if (fromTap) toast('No YouTube link in clipboard yet.'); return; }
+    if (id === yt.id) { if (fromTap) toast('Already playing this video.'); return; }
     lookingOnYt = false;
-    if (fromTap) playLink(id);
-    else modal('📋', 'Found the YouTube link you copied', 'Play it together?', [
-      { text: 'Play it 🎉', primary: true, on: () => playLink(id) },
-      { text: 'Ignore', on: () => {} },
-    ]);
+    if (fromTap) { playLink(id); return; }
+    clipId = id;
+    $('ytInput').value = 'https://youtu.be/' + id;
+    $('clipText').textContent = 'Copied YouTube link ready';
+    $('clipBar').classList.remove('hidden');
   }
+  $('clipPlayBtn').onclick = () => { if (clipId) { const id = clipId; clipId = null; $('clipBar').classList.add('hidden'); playLink(id); } };
   $('openYt').addEventListener('click', () => { lookingOnYt = true; });
   $('pasteYt').onclick = () => checkClipboard(true);
   const onBack = () => { if (lookingOnYt && document.visibilityState === 'visible' && mode2 === 'yt') { lookingOnYt = false; setTimeout(() => checkClipboard(false), 300); } };
   document.addEventListener('visibilitychange', onBack);
   window.addEventListener('focus', onBack);
-  // Paste straight into the link box: play right away.
   $('ytInput').addEventListener('paste', () => setTimeout(() => { if (CVPYouTube.parseId(firstUrl($('ytInput').value))) $('ytGo').click(); }, 0));
 
-  const isAndroid = /Android/i.test(navigator.userAgent), isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isAndroid = /Android/i.test(navigator.userAgent);
   $('shareHint').textContent = isAndroid
-    ? 'Tip: install this app (browser ⋮ menu → Install app). Then in the YouTube app tap Share → Couple Player, and it plays here for both of you.'
-    : isIOS ? 'Tip: in the YouTube app tap Share → Copy link, come back here, and tap 📋 Paste link.'
-    : 'Tip: copy a link from YouTube, come back, and it will offer to play it.';
+    ? 'Tip: install VS Player (browser menu → Install app) to share straight from the YouTube app.'
+    : 'Tip: copy a link in YouTube, come back, and tap Paste & play.';
 
-  // Android share sheet ("Share → Couple Player") opens this page with the shared link.
+  // Android share target
   {
     const shared = linkId(params.get('url')) || linkId(params.get('text')) || linkId(params.get('title'));
     if (shared) {
@@ -1928,45 +2173,42 @@
   }
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
-  // ---------- room UI ----------
+  // ---------- room UI & invite ----------
   $('createBtn').onclick = () => hostRoom(makeCode(), 0, typedPass());
   $('joinBtn').onclick = () => { const c = $('codeInput').value.trim().toUpperCase(); if (c.length >= 4) joinRoom(c, typedPass()); };
   $('passInput').addEventListener('keydown', e => { if (e.key === 'Enter' && $('codeInput').value.trim()) $('joinBtn').click(); });
   $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinBtn').click(); });
   $('shareBtn').onclick = async () => {
     const url = inviteUrl();
-    if (navigator.share) { try { await navigator.share({ title: 'Watch with me', text: inviteText(), url }); } catch (_) {} }
-    else copyInvite($('shareBtn'), 'Invite');
+    if (navigator.share) { try { await navigator.share({ title: 'VS Player ♥', text: inviteText(), url }); } catch (_) {} }
+    else copyInvite($('shareBtn'), 'Send invite');
   };
   $('copyBtn').onclick = () => copyInvite($('copyBtn'), '🔗 Copy link');
   $('qrBtn').onclick = () => { qrOpen = !qrOpen; updateInvite(); };
-  $('quickYt').onclick = () => { setMode('yt', false); $('createBtn').click(); };
-  // ---------- invite: message, WhatsApp, copy, QR ----------
+
   function inviteUrl() {
     const u = new URL(location.href);
-    ['host', 'url', 'text', 'title', 'repack'].forEach(k => u.searchParams.delete(k));
+    ['host', 'url', 'text', 'title', 'repack', 'fbclid', 'utm_source', 'utm_medium', 'utm_campaign'].forEach(k => u.searchParams.delete(k));
     u.searchParams.set('room', $('codeOut').textContent);
-    u.hash = roomPass ? 'k=' + encodeURIComponent(roomPass) : '';
+    const hp = new URLSearchParams();
+    if (roomPass) hp.set('k', roomPass);
+    hp.set('from', nickOrDefault());
+    u.hash = hp.toString();
     return u.toString();
   }
-  const inviteText = () => `Let's watch together 💗 Tap the link to join my room (code ${$('codeOut').textContent}).`;
-  async function copyInvite(btn, label) {
+  const inviteText = () => `Hey ${partnerDefault()} ♥ Tap to join our VS Player room (code ${$('codeOut').textContent})`;
+  async function copyInvite(btn, btnLabel) {
     const text = inviteText() + '\n' + inviteUrl();
     try { await navigator.clipboard.writeText(text); btn.textContent = 'Copied!'; }
-    catch (_) { prompt('Copy this and send it to your partner:', text); }
-    setTimeout(() => btn.textContent = label, 1500);
+    catch (_) { prompt('Copy this invite link:', text); }
+    setTimeout(() => btn.textContent = btnLabel, 1500);
   }
-  // The QR shows by itself on a computer while you wait, so a phone can scan it.
   function loadQr() {
     if (window.qrcode) return Promise.resolve();
     return qrLoading || (qrLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'vendor/qrcode.js'; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc); }));
   }
   function updateInvite() {
-    if (!$('codeOut') || $('shareCard').classList.contains('hidden')) {
-      $('quickCard') && $('quickCard').classList.toggle('hidden', !!link || $('roomCard').classList.contains('hidden'));
-      return;
-    }
-    $('quickCard').classList.add('hidden');
+    if (!$('codeOut') || $('shareCard').classList.contains('hidden')) return;
     const url = inviteUrl();
     $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(inviteText() + ' ' + url);
     const show = qrOpen === null ? (!link && !isMobile) : qrOpen;
@@ -1985,21 +2227,23 @@
     const code = params.get('room').toUpperCase();
     let hosting = params.has('host');
     try { hosting = hosting || sessionStorage.getItem('cvp-host') === code; } catch (_) {}
-    // Invite links carry the password as #k=… so the partner gets straight in.
-    const k = new URLSearchParams(location.hash.slice(1)).get('k');
+    const k = hashParams.get('k');
     if (k) savePass(code, k);
     if (hosting) hostRoom(code); else joinRoom(code);
+  } else {
+    renderHero();
   }
+
   window.__yt = yt; window.__vm = vimeo;
   window.__cvp = { video, get offset() { return offset; }, get leader() { return isLeader; } };
 })();
 
-  // ---- light / dark theme toggle (saved on this device) ----
+  // ---- light / dark theme toggle ----
   (function () {
     const btn = document.getElementById('themeBtn');
     const apply = t => {
       document.documentElement.dataset.theme = t;
-      document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0a0d16' : '#f3f5fb';
+      document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#0c0910' : '#faf6f8';
       const dark = t === 'dark';
       btn.textContent = dark ? '☀️' : '🌙';
       btn.title = btn.ariaLabel = dark ? 'Switch to light mode' : 'Switch to dark mode';

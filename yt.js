@@ -22,9 +22,13 @@
     if (/^[\w-]{11}$/.test(s)) return s;
     try {
       const u = new URL(s.startsWith('http') ? s : 'https://' + s);
-      if (/(^|\.)youtu\.be$/.test(u.hostname)) return u.pathname.slice(1, 12) || null;
+      if (/(^|\.)youtu\.be$/.test(u.hostname)) {
+        const m = u.pathname.match(/^\/([\w-]{11})/);
+        return m ? m[1] : null;
+      }
       if (/(^|\.)youtube(-nocookie)?\.com$/.test(u.hostname)) {
-        if (u.searchParams.get('v')) return u.searchParams.get('v').slice(0, 11);
+        const v = u.searchParams.get('v');
+        if (v && /^[\w-]{11}$/.test(v)) return v;
         const m = u.pathname.match(/\/(shorts|embed|live|v)\/([\w-]{11})/);
         if (m) return m[2];
       }
@@ -43,7 +47,7 @@
       this.dataset = { name: '', size: 0 };
       this.coarseRate = true;   // YouTube only allows a few fixed speeds, so no fine speed nudging
       this._lastT = 0; this._lastAt = 0; this._seekGuardUntil = 0;
-      setInterval(() => this._watchSeeks(), 250);
+      this._seekTimer = null;
     }
     get src() { return this.id ? 'yt:' + this.id : ''; }
     get readyState() { return this.ready && this.id ? 4 : 0; }
@@ -65,6 +69,7 @@
       this.id = id;
       this.dataset.name = 'yt:' + id;
       this.dataset.title = '';
+      if (!this._seekTimer) this._seekTimer = setInterval(() => this._watchSeeks(), 250);
       if (!this.player) {
         await new Promise(resolve => {
           this.player = new YT.Player(this.container, {

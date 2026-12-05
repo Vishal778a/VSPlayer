@@ -14,6 +14,7 @@
     let u;
     try { u = new URL(urlStr.startsWith('http') ? urlStr : 'https://' + urlStr); } catch (_) { return null; }
     const host = u.hostname.replace(/^www\./, '');
+    if (!host || (!host.includes('.') && host !== 'localhost')) return null;
     const path = u.pathname.toLowerCase();
     const url = u.href;
     if (window.CVPYouTube && CVPYouTube.parseId(url)) return { kind: 'youtube', id: CVPYouTube.parseId(url), url };

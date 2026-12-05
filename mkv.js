@@ -97,7 +97,11 @@ export async function attach(file, video, { log = () => {}, onStatus = () => {} 
     if (id !== session) return;
     // Reset the buffer: drop the old session's partial fragment and data, then line up timestamps.
     await op(() => { if (ms.readyState === 'open') sb.abort(); }).catch(() => {});
-    if (sb.buffered.length) await doUpdate(() => sb.remove(0, Infinity)).catch(() => {});
+    await doUpdate(() => {
+      if (!sb.buffered.length) throw new Error('empty');
+      const end = Number.isFinite(ms.duration) && ms.duration > 0 ? Math.max(ms.duration, sb.buffered.end(sb.buffered.length - 1)) : sb.buffered.end(sb.buffered.length - 1);
+      sb.remove(0, end + 1);
+    }).catch(() => {});
     await op(() => { sb.timestampOffset = start; });
     if (id !== session) return;
     writeEnd = start;

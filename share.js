@@ -90,11 +90,15 @@
       const id = m.from;
       if (m.type === 'share-end') { if (this.role === 'watching' && this.remoteFrom === id) this.stop(false); return; }
       if (m.sdp && m.sdp.type === 'offer') {
+        const earlyCandidates = this.pending.get(id);
         this.stop(true); // a new share replaces anything going on, including our own
+        if (earlyCandidates && earlyCandidates.length) this.pending.set(id, earlyCandidates);
         this.role = 'watching'; this.remoteFrom = id; this.remoteAudio = !!m.audio;
         const pc = this.pc = this._newPc(id);
         pc.ontrack = e => {
-          this.remote = e.streams[0] || new MediaStream([e.track]);
+          const stream = e.streams[0] || new MediaStream([e.track]);
+          if (this.remote === stream) return;
+          this.remote = stream;
           this._emit('stream', this.remote);
         };
         await pc.setRemoteDescription(m.sdp);
