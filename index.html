@@ -471,10 +471,13 @@
   <!-- Step 2: invite card (auto-collapses once both are connected) -->
   <section class="card hidden" id="shareCard">
     <div class="room-head">
-      <div><div class="small">Our room code</div><span class="code" id="codeOut"></span></div>
-      <button id="shareBtn">Send invite</button>
+      <div><div class="small" id="codeLabel">Our room code</div><span class="code" id="codeOut"></span></div>
+      <div class="row">
+        <button id="shareBtn" type="button">Send invite</button>
+        <button id="cancelWaitBtn" class="ghost sm" type="button">Leave</button>
+      </div>
     </div>
-    <div class="invite-row">
+    <div class="invite-row" id="inviteRow">
       <a class="btn wa" id="waBtn" target="_blank" rel="noopener">💬 WhatsApp</a>
       <button id="copyBtn" class="ghost" type="button">🔗 Copy link</button>
       <button id="qrBtn" class="ghost" type="button">▦ QR code</button>
@@ -877,6 +880,10 @@
 
   function onLinkOpen() {
     inviteExpanded = false;
+    $('codeLabel').textContent = 'Our room code';
+    $('shareBtn').classList.remove('hidden');
+    $('inviteRow').classList.remove('hidden');
+    $('cancelWaitBtn').classList.add('hidden');
     setStatus('Connected', 'ok');
     $('roomCard').classList.add('hidden');
     renderConnBar();
@@ -947,6 +954,11 @@
     return c;
   }
 
+  const PEER_ICE = [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
+    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+  ];
+
   function hostRoom(code, attempt = 0, pass) {
     amHost = true;
     roomCode = code;
@@ -958,7 +970,7 @@
     if (params.has('test')) return testHub(code);
     setStatus('Waiting…', 'wait');
     if (peer) { try { peer.destroy(); } catch (_) {} }
-    const me = peer = new Peer(PREFIX + code, { debug: 1 });
+    const me = peer = new Peer(PREFIX + code, { debug: 1, config: { iceServers: PEER_ICE } });
     me.on('open', () => { log('room ready', code); if (!link) setStatus('Room ready', 'wait'); });
     me.on('connection', conn => wrapPeerConn(conn, { onOpen: () => {}, onData: hubData, onClose: hubRemove }));
     me.on('disconnected', () => { if (!me.destroyed) { setTimeout(() => { if (!me.destroyed && me.disconnected) me.reconnect(); }, 1000); } });
@@ -992,7 +1004,7 @@
     showCode(code);
     if (params.has('test')) return testMember(code);
     setStatus('Connecting…', 'wait');
-    const me = peer = new Peer({ debug: 1 });
+    const me = peer = new Peer({ debug: 1, config: { iceServers: PEER_ICE } });
     let retryTimer = null, attemptTimer = null;
     const retry = ms => { clearTimeout(retryTimer); retryTimer = setTimeout(tryConnect, ms); };
     const tryConnect = () => {
@@ -1007,7 +1019,7 @@
         onData: (c, d) => { if (hubConn === c) { heard(); memberData(d); } },
         onClose: c => { if (hubConn === c) { hubConn = null; if (link) onLinkClose(); else retry(2000); } },
       });
-      attemptTimer = setTimeout(() => { if (peer === me && !link && !joinGaveUp) { setStatus('Retrying…', 'wait'); tryConnect(); } }, 20000);
+      attemptTimer = setTimeout(() => { if (peer === me && !link && !joinGaveUp) { setStatus('Retrying…', 'wait'); tryConnect(); } }, 8000);
     };
     reconnect = (ms = 1000) => { joinTries = 0; retry(ms); };
     me.on('open', tryConnect);
@@ -1052,6 +1064,7 @@
     renderHero();
   }
   $('leaveBtn').onclick = leaveRoom;
+  $('cancelWaitBtn').onclick = leaveRoom;
   $('toggleInviteBtn').onclick = () => { inviteExpanded = !inviteExpanded; renderConnBar(); updateInvite(); };
 
   // Same-browser test transport (?test)
@@ -1093,6 +1106,11 @@
 
   function showCode(code) {
     $('codeOut').textContent = code;
+    $('codeLabel').textContent = amHost ? 'Our room code' : 'Joining room';
+    $('shareBtn').classList.toggle('hidden', !amHost && !link);
+    $('inviteRow').classList.toggle('hidden', !amHost && !link);
+    $('cancelWaitBtn').classList.toggle('hidden', !!link);
+    $('cancelWaitBtn').textContent = amHost ? 'Leave' : 'Cancel';
     $('shareCard').classList.remove('hidden');
     $('roomCard').classList.add('hidden');
     renderHero();
@@ -2003,6 +2021,14 @@
     const partnerName = partnerDefault();
     if (!link) {
       const waiting = !$('shareCard').classList.contains('hidden');
+      if (waiting && !amHost) {
+        return setHero(
+          'Joining…',
+          `Connecting to ${partnerName}'s room`,
+          `Make sure ${partnerName} keeps their room open (code ${roomCode || ''}).`,
+          { pulse: true }
+        );
+      }
       return setHero(
         waiting ? 'Room ready' : 'Welcome ♥',
         waiting ? `Waiting for ${partnerName} to join…` : 'Create a room, or enter the code',
@@ -2208,7 +2234,10 @@
     return qrLoading || (qrLoading = new Promise((ok, fail) => { const sc = document.createElement('script'); sc.src = 'vendor/qrcode.js'; sc.onload = ok; sc.onerror = fail; document.head.appendChild(sc); }));
   }
   function updateInvite() {
-    if (!$('codeOut') || $('shareCard').classList.contains('hidden')) return;
+    if (!$('codeOut') || $('shareCard').classList.contains('hidden') || (!amHost && !link)) {
+      $('qrBox').classList.add('hidden');
+      return;
+    }
     const url = inviteUrl();
     $('waBtn').href = 'https://wa.me/?text=' + encodeURIComponent(inviteText() + ' ' + url);
     const show = qrOpen === null ? (!link && !isMobile) : qrOpen;
