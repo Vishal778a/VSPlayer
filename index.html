@@ -459,6 +459,7 @@
       <input type="text" id="codeInput" placeholder="CODE" maxlength="6" autocomplete="off" inputmode="text" autocapitalize="characters">
       <button id="joinBtn" class="ghost">Join</button>
     </div>
+    <div class="small hidden" id="codeHint" style="margin-top:6px"></div>
     <details class="more pass-box" id="passBox">
       <summary>🔒 Room password (optional)</summary>
       <div class="row" style="margin-top:10px">
@@ -685,6 +686,7 @@
 <script src="web.js"></script>
 <script src="share.js"></script>
 <script src="cam.js"></script>
+<script src="relay.js"></script>
 <script src="tour.js"></script>
 <script>
 (() => {
@@ -754,6 +756,7 @@
     renderWhoButtons();
     if (amHost && members.size) syncRoster(null, null);
     else if (link) link.send({ type: 'name', name: nickOrDefault(), to: hubIdGuess });
+    if (amHost && relayHost) relayHost.announce();
     updateInvite();
     renderHero();
   }));
@@ -905,6 +908,8 @@
   function onLinkClose() {
     share.stop(false);
     cam.resetRemote();
+    clearTimeout(relayFallbackTimer);
+    if (relayGuest) { relayGuest.close(); relayGuest = null; }
     link = null; peers.clear();
     stopClockSync();
     renderConnBar();
@@ -984,6 +989,7 @@
   }
 
   let joinNote = '';
+  let relayHost = null, relayGuest = null, relayFallbackTimer = null;
   async function hostRoom(code, attempt = 0, pass) {
     amHost = true;
     roomCode = code;
@@ -996,6 +1002,17 @@
     if (params.has('test')) return testHub(code);
     setStatus('Waiting…', 'wait');
     if (peer) { try { peer.destroy(); } catch (_) {} }
+    if (relayHost) { relayHost.close(); relayHost = null; }
+    if (window.CVPRelay) {
+      CVPRelay.startHost(code, {
+        getInfo: () => ({ locked: !!roomPass, host: nickOrDefault() }),
+        onData: hubData,
+        onClose: hubRemove,
+      }).then(h => {
+        if (amHost && roomCode === code) relayHost = h;
+        else h.close();
+      }).catch(e => log('relay host err', e.message || e));
+    }
     const iceServers = await loadIceServers();
     if (!amHost || roomCode !== code) return;
     const me = peer = new Peer(PREFIX + code, { debug: 1, config: { iceServers } });
@@ -1029,56 +1046,106 @@
   async function joinRoom(code, pass) {
     amHost = false;
     roomCode = code;
-    joinNote = 'Connecting to signaling server…';
+    joinNote = `Verifying room ${code}…`;
     if (pass) savePass(code, pass);
     roomPass = savedPass(code);
     joinGaveUp = false; joinTries = 0;
+    clearTimeout(relayFallbackTimer);
+    if (relayGuest) { relayGuest.close(); relayGuest = null; }
     if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
     rememberRoom(code, false);
     isLeader = false;
     showCode(code);
     if (params.has('test')) return testMember(code);
     setStatus('Connecting…', 'wait');
+
+    let peerConnOpen = false;
+    const setJoinNote = msg => { joinNote = msg; if (!link && !amHost) renderHero(); };
+    if (window.CVPRelay) {
+      CVPRelay.probeRoom(code, 2200).then(info => {
+        if (amHost || roomCode !== code || link || joinGaveUp) return;
+        if (info.up) {
+          if (info.locked && !roomPass) { askPass(false); return; }
+          setJoinNote(`Found ${info.host || partnerDefault()}'s room — connecting…`);
+        } else {
+          setJoinNote(`Waiting for ${partnerDefault()} to have room ${code} open…`);
+        }
+      }).catch(() => {});
+
+      // If WebRTC P2P cannot punch through mobile/NAT within 2.5s, switch to encrypted WSS relay seamlessly.
+      relayFallbackTimer = setTimeout(() => {
+        if (amHost || roomCode !== code || link || peerConnOpen || joinGaveUp || relayGuest) return;
+        log('activating WSS relay fallback for', code);
+        setJoinNote(`Connecting to ${partnerDefault()}'s room via secure relay…`);
+        CVPRelay.startGuest(code, myId, {
+          onOpen: (c, info) => {
+            if (link || peerConnOpen || joinGaveUp || roomCode !== code) { c.close(); return; }
+            if (info && info.locked && !roomPass) { c.close(); askPass(false); return; }
+            clearTimeout(retryTimer); clearTimeout(attemptTimer);
+            if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
+            hubConn = c;
+            heard();
+            setJoinNote('Connected! Entering room…');
+            c.send(JSON.stringify({ type: 'hello', id: myId, name: nickOrDefault(), pass: roomPass }));
+          },
+          onData: (c, d) => { if (hubConn === c) { heard(); memberData(d); } },
+          onClose: c => {
+            if (hubConn === c) {
+              hubConn = null; relayGuest = null;
+              if (link) onLinkClose(); else joinRoom(code, roomPass);
+            }
+          },
+        }).then(c => {
+          if (amHost || roomCode !== code || link || joinGaveUp) c.close();
+          else relayGuest = c;
+        }).catch(() => {});
+      }, 2500);
+    }
+
     const iceServers = await loadIceServers();
     if (amHost || roomCode !== code || joinGaveUp) return;
     const me = peer = new Peer({ debug: 1, config: { iceServers } });
-    let retryTimer = null, attemptTimer = null, iceTimeouts = 0;
-    const setJoinNote = msg => { joinNote = msg; if (!link && !amHost) renderHero(); };
+    let retryTimer = null, attemptTimer = null;
     const retry = ms => { clearTimeout(retryTimer); retryTimer = setTimeout(tryConnect, ms); };
     const tryConnect = () => {
       clearTimeout(retryTimer); clearTimeout(attemptTimer);
-      if (peer !== me || link || joinGaveUp) return;
-      if (me.destroyed) { joinRoom(code); return; }
+      if (peer !== me || link || joinGaveUp || relayGuest) return;
+      if (me.destroyed) { joinRoom(code, roomPass); return; }
       if (hubConn) { try { hubConn.close(); } catch (_) {} hubConn = null; }
       if (me.disconnected) { me.reconnect(); return; }
-      setJoinNote(`Calling ${partnerDefault()}'s room (${code})…`);
       log('connecting to', PREFIX + code);
       const conn = me.connect(PREFIX + code, { reliable: true });
       if (conn.peerConnection) {
         conn.peerConnection.addEventListener('iceconnectionstatechange', () => log('guest ice:', conn.peerConnection.iceConnectionState));
       }
       hubConn = wrapPeerConn(conn, {
-        onOpen: c => { clearTimeout(attemptTimer); joinTries = 0; iceTimeouts = 0; heard(); setJoinNote('Connected! Entering room…'); c.send(JSON.stringify({ type: 'hello', id: myId, name: nickOrDefault(), pass: roomPass })); },
+        onOpen: c => {
+          peerConnOpen = true;
+          clearTimeout(attemptTimer); clearTimeout(relayFallbackTimer);
+          if (relayGuest) { relayGuest.close(); relayGuest = null; }
+          joinTries = 0; heard();
+          setJoinNote('Connected! Entering room…');
+          c.send(JSON.stringify({ type: 'hello', id: myId, name: nickOrDefault(), pass: roomPass }));
+        },
         onData: (c, d) => { if (hubConn === c) { heard(); memberData(d); } },
         onClose: c => { if (hubConn === c) { hubConn = null; if (link) onLinkClose(); else retry(2000); } },
       });
       attemptTimer = setTimeout(() => {
-        if (peer === me && !link && !joinGaveUp) {
-          iceTimeouts++;
+        if (peer === me && !link && !joinGaveUp && !relayGuest) {
           setStatus('Retrying…', 'wait');
-          setJoinNote(iceTimeouts >= 2
-            ? `Direct connection didn't get through (common across separate mobile data/Wi-Fi without TURN). Try the same Wi-Fi, or add a free Metered TURN key in config.js.`
-            : `Found ${partnerDefault()}'s room, waiting for handshake… retrying.`);
           tryConnect();
         }
       }, 10000);
     };
-    reconnect = (ms = 1000) => { joinTries = 0; retry(ms); };
+    reconnect = (ms = 1000) => {
+      if (!peer) { joinRoom(code, roomPass); return; }
+      joinTries = 0; retry(ms);
+    };
     me.on('open', id => { log('guest peer open', id); tryConnect(); });
     me.on('disconnected', () => { if (!me.destroyed) setTimeout(() => { if (me.disconnected && !me.destroyed) me.reconnect(); }, 1000); });
     me.on('error', e => {
       log('peer error', e.type);
-      if (peer !== me) return;
+      if (peer !== me || relayGuest) return;
       if (e.type === 'peer-unavailable') {
         if (++joinTries <= 40) {
           setStatus(link ? 'Reconnecting…' : 'Waiting for room…', 'wait');
@@ -1090,7 +1157,6 @@
         }
       } else if (e.type === 'network' || e.type === 'server-error' || e.type === 'socket-error' || e.type === 'socket-closed') {
         if (!link) setStatus('Reconnecting…', 'wait');
-        setJoinNote('Signaling server unreachable — retrying…');
         retry(3000);
       } else if (!link) {
         setStatus('Connection issue', '');
@@ -1108,6 +1174,10 @@
     link = null;
     peers.clear();
     stopClockSync();
+    clearTimeout(relayFallbackTimer);
+    if (relayHost) { relayHost.close(); relayHost = null; }
+    if (relayGuest) { relayGuest.close(); relayGuest = null; }
+    joinNote = '';
     if (hubConn) { try { hubConn.close(); } catch (_) {} hubConn = null; }
     for (const [, mb] of members) { try { mb.conn.close(); } catch (_) {} }
     members.clear();
@@ -2266,6 +2336,34 @@
   // ---------- room UI & invite ----------
   $('createBtn').onclick = () => hostRoom(makeCode(), 0, typedPass());
   $('joinBtn').onclick = () => { const c = $('codeInput').value.trim().toUpperCase(); if (c.length >= 4) joinRoom(c, typedPass()); };
+  let verifyTimer = null;
+  $('codeInput').addEventListener('input', () => {
+    const clean = $('codeInput').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    if ($('codeInput').value !== clean) $('codeInput').value = clean;
+    clearTimeout(verifyTimer);
+    const hint = $('codeHint');
+    if (clean.length < 6) { hint.classList.add('hidden'); return; }
+    hint.textContent = `⏳ Checking room ${clean}…`;
+    hint.className = 'small';
+    hint.style.color = '';
+    verifyTimer = setTimeout(async () => {
+      if ($('codeInput').value !== clean || !window.CVPRelay) return;
+      const res = await CVPRelay.probeRoom(clean, 2500);
+      if ($('codeInput').value !== clean) return;
+      if (res.up) {
+        hint.textContent = res.locked
+          ? `🔒 ${res.host || partnerDefault()}'s room is live — enter password & tap Join`
+          : `✓ ${res.host || partnerDefault()}'s room is live — tap Join`;
+        hint.className = 'small';
+        hint.style.color = 'var(--ok)';
+        if (res.locked) $('passBox').open = true;
+      } else {
+        hint.textContent = `✕ Room ${clean} is not open right now`;
+        hint.className = 'small warn';
+        hint.style.color = '';
+      }
+    }, 250);
+  });
   $('passInput').addEventListener('keydown', e => { if (e.key === 'Enter' && $('codeInput').value.trim()) $('joinBtn').click(); });
   $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') $('joinBtn').click(); });
   $('shareBtn').onclick = async () => {
@@ -2320,6 +2418,12 @@
     const code = params.get('room').toUpperCase();
     let hosting = params.has('host');
     try { hosting = hosting || sessionStorage.getItem('cvp-host') === code; } catch (_) {}
+    if (!params.has('join')) {
+      try {
+        const last = JSON.parse(localStorage.getItem('cvp-last-room') || 'null');
+        if (last && last.code === code && last.host && Date.now() - last.at < 12 * 3600e3) hosting = true;
+      } catch (_) {}
+    }
     const k = hashParams.get('k');
     if (k) savePass(code, k);
     if (hosting) hostRoom(code); else joinRoom(code);
