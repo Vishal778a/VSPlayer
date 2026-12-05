@@ -3,11 +3,10 @@
 // The sharer opens one WebRTC connection per viewer, so the picture goes device to device.
 // The offer/answer messages travel over the app's existing link, addressed with `to`.
 (function () {
-  const ICE = [
-    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
-    // PeerJS's public relay, used only when two devices can't reach each other directly.
-    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+  const DEFAULT_ICE = [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
   ];
+  const getIce = () => (window.CVPGetIce ? window.CVPGetIce() : DEFAULT_ICE);
   const canShare = () => !!(navigator.mediaDevices && navigator.mediaDevices.getDisplayMedia);
 
   class Share extends EventTarget {
@@ -26,7 +25,7 @@
     }
     _emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
     _newPc(id) {
-      const pc = new RTCPeerConnection({ iceServers: ICE });
+      const pc = new RTCPeerConnection({ iceServers: getIce() });
       pc.onicecandidate = e => { if (e.candidate) this.send({ type: 'rtc', c: e.candidate.toJSON(), to: id }); };
       pc.onconnectionstatechange = () => {
         this._emit('state', pc.connectionState);

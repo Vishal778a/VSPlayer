@@ -1,10 +1,10 @@
 // Two-way camera + voice call over WebRTC so Vishal & Shristi can see and talk while watching.
 // Runs on its own RTCPeerConnection alongside the sync data channel (and independently of screen sharing).
 (function () {
-  const ICE = [
-    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] },
-    { urls: ['turn:eu-0.turn.peerjs.com:3478', 'turn:us-0.turn.peerjs.com:3478'], username: 'peerjs', credential: 'peerjsp' },
+  const DEFAULT_ICE = [
+    { urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] },
   ];
+  const getIce = () => (window.CVPGetIce ? window.CVPGetIce() : DEFAULT_ICE);
   const canCall = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
 
   class CamCall extends EventTarget {
@@ -47,7 +47,7 @@
 
     _ensurePc() {
       if (this.pc) return this.pc;
-      const pc = this.pc = new RTCPeerConnection({ iceServers: ICE });
+      const pc = this.pc = new RTCPeerConnection({ iceServers: getIce() });
       pc.onicecandidate = e => {
         const id = this.getPeerId();
         if (e.candidate && id) this.send({ type: 'cam-rtc', c: e.candidate.toJSON(), to: id });
