@@ -914,6 +914,7 @@
     stopClockSync();
     renderConnBar();
     if (amHost) {
+      $('cancelWaitBtn').classList.remove('hidden');
       setStatus('Waiting for ' + partnerDefault() + '…', 'wait');
       chatNote(partnerDefault() + ' disconnected');
       renderHero();
@@ -1089,6 +1090,11 @@
             c.send(JSON.stringify({ type: 'hello', id: myId, name: nickOrDefault(), pass: roomPass }));
           },
           onData: (c, d) => { if (hubConn === c) { heard(); memberData(d); } },
+          onStatus: st => {
+            if (st === 'no-reply' && !link && !amHost) {
+              setJoinNote(`Waiting for ${partnerDefault()} — make sure they refresh VS Player and keep room ${code} open.`);
+            }
+          },
           onClose: c => {
             if (hubConn === c) {
               hubConn = null; relayGuest = null;
@@ -1302,9 +1308,11 @@
   }, 1000);
 
   function wakeUp(why) {
-    if (!peer && !params.has('test')) return;
+    if (!peer && !relayHost && !relayGuest && !params.has('test')) return;
     log('wakeUp:', why);
     if (peer && !peer.destroyed && peer.disconnected) peer.reconnect();
+    if (relayHost && relayHost.wake) relayHost.wake();
+    if (relayGuest && relayGuest.wake) relayGuest.wake();
     if (amHost) return;
     if (link && hubConn) {
       lastHeard = Math.min(lastHeard, now() - (MEMBER_TIMEOUT - 3000));

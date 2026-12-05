@@ -1,8 +1,8 @@
 // Encrypted MQTT-over-WSS fallback transport & instant room-code verifier.
-// Used for:
-//   1. Automatically verifying whether a 6-letter room code is live as soon as it's typed.
-//   2. Providing an automatic TLS (port 443) relay for sync, chat, and WebRTC signaling when
-//      two phones on mobile data / strict Wi-Fi cannot establish a direct WebRTC DataChannel.
+// Handles mobile background/resume cleanly:
+//   - Auto-reconnects on WebSocket drop (e.g. switching to WhatsApp on a phone).
+//   - Waits for broker SUBACK before announcing/probing so replies are never missed.
+//   - Host listens on both brokers so either mobile carrier works even if one broker is blocked.
 (function () {
   const BROKERS = [
     'wss://broker.emqx.io:8084/mqtt',
@@ -47,37 +47,46 @@
   }
 
   class MqttClient {
-    constructor() {
+    constructor(fixedBrokerIdx = null, autoReconnect = true) {
+      this.fixedBrokerIdx = fixedBrokerIdx;
+      this.autoReconnect = autoReconnect;
+      this.brokerIdx = fixedBrokerIdx || 0;
       this.ws = null;
       this.subs = new Map(); // topic -> fn(payloadText)
+      this.pendingSubAcks = 0;
       this.buf = new Uint8Array(0);
       this.pingTimer = null;
+      this.reconnectTimer = null;
       this.ready = false;
       this.closed = false;
       this.pktId = 1;
       this.onReady = () => {};
-      this.onClose = () => {};
+      this.onDrop = () => {};
     }
 
-    connect(brokerIdx = 0) {
+    connect(idx = this.brokerIdx) {
       if (this.closed) return;
-      const url = BROKERS[brokerIdx % BROKERS.length];
+      clearTimeout(this.reconnectTimer);
+      this.brokerIdx = this.fixedBrokerIdx !== null ? this.fixedBrokerIdx : (idx % BROKERS.length);
+      const url = BROKERS[this.brokerIdx];
       let settled = false;
+      this.buf = new Uint8Array(0);
+      this.ready = false;
       const ws = this.ws = new WebSocket(url, ['mqtt']);
       ws.binaryType = 'arraybuffer';
 
       const failTimer = setTimeout(() => {
-        if (!settled && !this.closed) {
+        if (!settled && !this.closed && this.ws === ws) {
           settled = true;
           try { ws.close(); } catch (_) {}
-          this.connect(brokerIdx + 1);
+          this._scheduleReconnect(this.brokerIdx + 1, 200);
         }
-      }, 4000);
+      }, 4500);
 
       ws.onopen = () => {
         const cid = 'vs_' + Math.random().toString(36).slice(2, 11);
         const cidBytes = enc.encode(cid);
-        const vh = [0, 4, 77, 81, 84, 84, 4, 2, 0, 60];
+        const vh = [0, 4, 77, 81, 84, 84, 4, 2, 0, 45];
         const pl = [cidBytes.length >> 8, cidBytes.length & 255, ...cidBytes];
         const rem = encodeLen(vh.length + pl.length);
         ws.send(new Uint8Array([0x10, ...rem, ...vh, ...pl]));
@@ -94,10 +103,10 @@
       };
 
       ws.onerror = () => {
-        if (!settled && !this.closed) {
+        if (!settled && !this.closed && this.ws === ws) {
           settled = true; clearTimeout(failTimer);
           try { ws.close(); } catch (_) {}
-          this.connect(brokerIdx + 1);
+          this._scheduleReconnect(this.brokerIdx + 1, 500);
         }
       };
 
@@ -107,13 +116,29 @@
         if (this.ws !== ws) return;
         const wasReady = this.ready;
         this.ready = false;
-        if (!settled && !this.closed) {
-          settled = true;
-          setTimeout(() => this.connect(brokerIdx + 1), 800);
-        } else if (wasReady && !this.closed) {
-          this.onClose();
+        this.pendingSubAcks = 0;
+        if (this.closed) return;
+        if (wasReady) this.onDrop();
+        if (this.autoReconnect) {
+          this._scheduleReconnect(settled ? this.brokerIdx : this.brokerIdx + 1, wasReady ? 800 : 1200);
         }
+        settled = true;
       };
+    }
+
+    _scheduleReconnect(nextIdx, ms) {
+      if (this.closed) return;
+      clearTimeout(this.reconnectTimer);
+      this.reconnectTimer = setTimeout(() => this.connect(nextIdx), ms);
+    }
+
+    wake() {
+      if (this.closed) return;
+      if (!this.ws || this.ws.readyState > 1) {
+        this.connect(this.brokerIdx);
+      } else if (this.ready && this.ws.readyState === 1) {
+        try { this.ws.send(new Uint8Array([0xC0, 0x00])); } catch (_) { this.connect(this.brokerIdx); }
+      }
     }
 
     _drain(onConnack) {
@@ -133,12 +158,17 @@
         if (type === 2) { // CONNACK
           onConnack();
           if (pkt[3] === 0) {
-            this.ready = true;
+            this.pendingSubAcks = this.subs.size;
             for (const topic of this.subs.keys()) this._sendSub(topic);
             clearInterval(this.pingTimer);
             this.pingTimer = setInterval(() => {
               if (this.ws && this.ws.readyState === 1) this.ws.send(new Uint8Array([0xC0, 0x00]));
-            }, 25000);
+            }, 20000);
+            if (this.pendingSubAcks === 0) { this.ready = true; this.onReady(); }
+          }
+        } else if (type === 9) { // SUBACK
+          if (this.pendingSubAcks > 0 && --this.pendingSubAcks === 0 && !this.ready) {
+            this.ready = true;
             this.onReady();
           }
         } else if (type === 3) { // PUBLISH
@@ -166,7 +196,7 @@
 
     subscribe(topic, fn) {
       this.subs.set(topic, fn);
-      if (this.ready) this._sendSub(topic);
+      if (this.ws && this.ws.readyState === 1) this._sendSub(topic);
     }
 
     publish(topic, text) {
@@ -187,6 +217,7 @@
 
     close() {
       this.closed = true;
+      clearTimeout(this.reconnectTimer);
       clearInterval(this.pingTimer);
       if (this.ws) {
         try { if (this.ws.readyState === 1) this.ws.send(new Uint8Array([0xE0, 0x00])); } catch (_) {}
@@ -196,11 +227,11 @@
     }
   }
 
-  async function probeRoom(code, timeoutMs = 2800) {
+  async function probeRoom(code, timeoutMs = 3000) {
     const hash = (await shaHex('vs-room:' + code)).slice(0, 24);
     const base = `vsplayer/v1/${hash}`;
     return new Promise(resolve => {
-      const cli = new MqttClient();
+      const cli = new MqttClient(null, false);
       let done = false;
       const finish = res => { if (done) return; done = true; clearTimeout(t); cli.close(); resolve(res); };
       const t = setTimeout(() => finish({ up: false }), timeoutMs);
@@ -211,7 +242,7 @@
         } catch (_) {}
       });
       cli.onReady = () => cli.publish(base + '/probe', '1');
-      cli.connect();
+      cli.connect(0);
     });
   }
 
@@ -219,17 +250,23 @@
     const hash = (await shaHex('vs-room:' + code)).slice(0, 24);
     const key = await deriveKey(code);
     const base = `vsplayer/v1/${hash}`;
-    const cli = new MqttClient();
+    // Connect to every broker so mobile ISPs never split host & guest onto different brokers.
+    const clients = BROKERS.map((_, idx) => new MqttClient(idx, true));
     const conns = new Map(); // guestClientId -> virtual conn
 
-    let sq = Promise.resolve();
-    const getConn = gid => {
-      if (conns.has(gid)) return conns.get(gid);
+    const getConn = (gid, cli) => {
+      if (conns.has(gid)) {
+        const existing = conns.get(gid);
+        existing._cli = cli;
+        return existing;
+      }
+      let sq = Promise.resolve();
       const c = {
-        send: s => { sq = sq.then(() => seal(key, s)).then(encText => cli.publish(base + '/to/' + gid, encText)).catch(() => {}); },
+        _cli: cli,
+        send: s => { sq = sq.then(() => seal(key, s)).then(encText => c._cli.publish(base + '/to/' + gid, encText)).catch(() => {}); },
         close: () => {
           conns.delete(gid);
-          sq = sq.then(() => seal(key, JSON.stringify({ __bye: true }))).then(encText => cli.publish(base + '/to/' + gid, encText)).catch(() => {});
+          sq = sq.then(() => seal(key, JSON.stringify({ __bye: true }))).then(encText => c._cli.publish(base + '/to/' + gid, encText)).catch(() => {});
           onClose(c);
         },
       };
@@ -237,42 +274,50 @@
       return c;
     };
 
-    const publishInfo = () => cli.publish(base + '/info', JSON.stringify({ up: true, ...getInfo() }));
-    cli.subscribe(base + '/probe', publishInfo);
-    cli.subscribe(base + '/to/host', async body => {
-      try {
-        const env = JSON.parse(body);
-        const text = await unseal(key, env.d);
-        const c = getConn(env.from);
-        if (text === '{"__bye":true}') { conns.delete(env.from); onClose(c); return; }
-        onData(c, text);
-      } catch (_) {}
-    });
-    cli.onReady = publishInfo;
-    cli.connect();
+    const publishInfo = cli => cli.publish(base + '/info', JSON.stringify({ up: true, ...getInfo() }));
+    for (const cli of clients) {
+      cli.subscribe(base + '/probe', () => publishInfo(cli));
+      cli.subscribe(base + '/to/host', async body => {
+        try {
+          const env = JSON.parse(body);
+          const text = await unseal(key, env.d);
+          const c = getConn(env.from, cli);
+          if (text === '{"__bye":true}') { conns.delete(env.from); onClose(c); return; }
+          onData(c, text);
+        } catch (_) {}
+      });
+      cli.onReady = () => publishInfo(cli);
+      cli.connect();
+    }
 
     return {
-      announce: publishInfo,
+      announce: () => { for (const cli of clients) publishInfo(cli); },
+      wake: () => { for (const cli of clients) cli.wake(); },
       close: () => {
-        try { cli.publish(base + '/info', JSON.stringify({ up: false })); } catch (_) {}
+        for (const cli of clients) {
+          try { cli.publish(base + '/info', JSON.stringify({ up: false })); } catch (_) {}
+          cli.close();
+        }
         for (const c of conns.values()) { try { onClose(c); } catch (_) {} }
         conns.clear();
-        cli.close();
       },
     };
   }
 
-  async function startGuest(code, clientId, { onOpen, onData, onClose }) {
+  async function startGuest(code, clientId, { onOpen, onData, onClose, onStatus }) {
     const hash = (await shaHex('vs-room:' + code)).slice(0, 24);
     const key = await deriveKey(code);
     const base = `vsplayer/v1/${hash}`;
-    const cli = new MqttClient();
-    let opened = false;
+    const cli = new MqttClient(null, true);
+    let opened = false, closed = false, probeTimer = null, tries = 0;
 
     let sq = Promise.resolve();
     const conn = {
+      wake: () => cli.wake(),
       send: s => { sq = sq.then(() => seal(key, s)).then(encText => cli.publish(base + '/to/host', JSON.stringify({ from: clientId, d: encText }))).catch(() => {}); },
       close: () => {
+        closed = true;
+        clearInterval(probeTimer);
         if (opened) {
           opened = false;
           sq = sq.then(() => seal(key, JSON.stringify({ __bye: true }))).then(encText => cli.publish(base + '/to/host', JSON.stringify({ from: clientId, d: encText }))).catch(() => {});
@@ -291,12 +336,32 @@
     cli.subscribe(base + '/info', body => {
       try {
         const d = JSON.parse(body);
-        if (d && d.up && !opened && cli.ready) { opened = true; onOpen(conn, d); }
+        if (d && d.up && !opened && cli.ready) {
+          opened = true;
+          clearInterval(probeTimer);
+          onOpen(conn, d);
+        }
       } catch (_) {}
     });
-    cli.onReady = () => cli.publish(base + '/probe', '1');
-    cli.onClose = () => { if (opened) { opened = false; onClose(conn); } };
-    cli.connect();
+
+    const sendProbe = () => {
+      if (closed || opened || !cli.ready) return;
+      cli.publish(base + '/probe', '1');
+      if (++tries >= 2 && onStatus) onStatus('no-reply');
+      // Switch brokers if first broker got no reply after 2 probes (4s).
+      if (tries % 3 === 0) cli.connect(cli.brokerIdx + 1);
+    };
+
+    cli.onReady = () => {
+      sendProbe();
+      clearInterval(probeTimer);
+      probeTimer = setInterval(sendProbe, 2000);
+    };
+    cli.onDrop = () => {
+      clearInterval(probeTimer);
+      if (opened) { opened = false; onClose(conn); }
+    };
+    cli.connect(0);
     return conn;
   }
 
