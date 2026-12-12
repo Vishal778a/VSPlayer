@@ -15,6 +15,8 @@
       this.send = send;          // (obj) => void, sends over the app link
       this.getPeers = getPeers;  // () => ids of everyone else in the room
       this.role = null;          // 'sharing' | 'watching' | null
+      this.mode = null;          // 'tab' | 'file' | null
+      this._stopTracks = true;
       this.local = null;         // our captured stream (sharing)
       this.pcs = new Map();      // sharing: viewer id -> RTCPeerConnection
       this.pc = null;            // watching: our connection to the sharer
@@ -41,8 +43,11 @@
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
         selfBrowserSurface: 'exclude', surfaceSwitching: 'include', systemAudio: 'include', preferCurrentTab: false,
       });
+      return this.startStream(stream, { mode: 'tab', stopTracks: true });
+    }
+    async startStream(stream, { mode = 'file', stopTracks = true } = {}) {
       this.stop(false);
-      this.local = stream; this.role = 'sharing';
+      this.local = stream; this.role = 'sharing'; this.mode = mode; this._stopTracks = stopTracks;
       for (const t of stream.getTracks()) {
         if (t.kind === 'video') t.contentHint = 'motion';
         t.addEventListener('ended', () => { if (this.local === stream) this.stop(); });
@@ -120,10 +125,10 @@
 
     stop(tell = true) {
       const was = this.role;
-      if (this.local) for (const t of this.local.getTracks()) t.stop();
+      if (this.local && this._stopTracks) for (const t of this.local.getTracks()) t.stop();
       for (const pc of this.pcs.values()) { try { pc.close(); } catch (_) {} }
       if (this.pc) { try { this.pc.close(); } catch (_) {} }
-      this.pcs.clear(); this.pc = null; this.local = null; this.remote = null; this.remoteFrom = null; this.role = null; this.pending.clear();
+      this.pcs.clear(); this.pc = null; this.local = null; this.remote = null; this.remoteFrom = null; this.role = null; this.mode = null; this._stopTracks = true; this.pending.clear();
       if (was === 'sharing' && tell) this.send({ type: 'share-end' });
       if (was) this._emit('change');
     }

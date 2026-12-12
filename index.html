@@ -108,6 +108,7 @@
   button:active, .btn:active { transform:scale(.97); }
   button.ghost, .btn.ghost { background:var(--soft); border:1px solid var(--line2); color:var(--fg); box-shadow:none; }
   button.ghost:hover, .btn.ghost:hover { background:var(--hover); filter:none; }
+  button.ghost.on { background:var(--grad); color:#fff; border-color:transparent; }
   button.wide { width:100%; font-size:1.05rem; }
   button.sm { min-height:36px; padding:7px 13px; font-size:.86rem; border-radius:999px; }
   button:disabled { opacity:.45; cursor:default; }
@@ -566,10 +567,11 @@
       <div class="overlay" id="tapOverlay"><button class="tapBtn" type="button">▶ Tap to start syncing</button></div>
     </section>
     <div class="row hidden" id="vidFsRow" style="margin:-4px 0 12px;justify-content:flex-end">
+      <button id="vidStreamBtn" class="ghost sm" type="button">📡 Stream to partner</button>
       <button id="vidFullBtn" class="ghost sm" type="button">⛶ Full screen with cam</button>
     </div>
     <section class="card">
-      <div class="small hint">Each of you picks your own copy on your device. Files never leave your phone.</div>
+      <div class="small hint">Pick a video on your device: watch together if both have the file, or tap <b>Stream</b> so only one device needs it.</div>
       <div class="row pick-row">
         <label class="pick btn">🎬 Pick a video<input type="file" id="fileInput" accept="video/*,.mkv"></label>
         <label class="pick btn outline"><span id="seriesLabel">📁 Series folder</span><input type="file" id="seriesInput" multiple accept="video/*,.mkv"></label>
@@ -1184,6 +1186,7 @@
     if (relayHost) { relayHost.close(); relayHost = null; }
     if (relayGuest) { relayGuest.close(); relayGuest = null; }
     joinNote = '';
+    forceSync = false;
     if (hubConn) { try { hubConn.close(); } catch (_) {} hubConn = null; }
     for (const [, mb] of members) { try { mb.conn.close(); } catch (_) {} }
     members.clear();
@@ -1353,6 +1356,7 @@
   function suppress(ms = media === yt ? 1500 : 600) { lastApplied = null; applyingRemote++; setTimeout(() => applyingRemote--, ms); }
 
   async function applyState(m) {
+    if (share.role === 'watching') return;
     if (m.name && myName() && !sameVideo(m.name, myName())) { if (pendingState === m) pendingState = null; return; }
     if (!media.src || media.readyState < 1) { pendingState = m; return; }
     if (!unlocked && !m.paused && needsTap()) { pendingState = m; showTap(true); return; }
@@ -1375,6 +1379,7 @@
   }
 
   function onHeartbeat(m) {
+    if (share.role === 'watching') return;
     if (!media.src || media.readyState < 2) return;
     if (isLeader) {
       if (!(m.since && toLocal(m.since) > leaderSince)) return;
@@ -1486,6 +1491,7 @@
       case 'chat': chatReceive(m); break;
       case 'typing': chatTyping(m.on, m.from); break;
       case 'need-state': sendState('sync'); break;
+      case 'sync-force': forceSync = true; sendState('sync'); renderHero(); break;
       case 'cant-play': P.cantPlay = m.name; renderHero(); break;
     }
   }
@@ -1503,7 +1509,7 @@
   const { parseTitle, label, sortEpisodes, isAudio } = window.CVPTitles;
   const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const MEDIA_EXT = /\.(mp4|m4v|mkv|mk3d|webm|mov|avi|ts|m2ts|wmv|ogv|mp3|m4a|aac|flac|wav|ogg|oga|opus|wma|aiff?)$/i;
-  let playlist = [], epIndex = -1, autoPlayNext = false, autoStartUntil = 0;
+  let playlist = [], epIndex = -1, autoPlayNext = false, autoStartUntil = 0, forceSync = false;
   const NOBODY = { presence: 'none', file: null, cantPlay: null, missing: null, name: '', at: 0 };
   function focus() {
     for (const p of peers.values()) return p;
@@ -1516,26 +1522,31 @@
   function loadFile(f) {
     const audio = isAudio(f.name);
     setMode(audio ? 'music' : 'video', false);
+    if (share.role === 'sharing' && share.mode === 'file') share.stop();
     currentFile = f;
     if (repack) { repack.destroy(); repack = null; }
     if (video.src && mode === 'native') URL.revokeObjectURL(video.src);
     video.dataset.name = f.name; video.dataset.size = f.size;
     $('stage').classList.toggle('hidden', audio);
-    $('vidFsRow').classList.toggle('hidden', audio || !document.fullscreenEnabled);
-    if (!unlocked && !audio) showTap(true);
+    $('vidFsRow').classList.toggle('hidden', audio);
+    $('vidFullBtn').classList.toggle('hidden', !document.fullscreenEnabled);
+    showTap(false);
     setFileMsg(f.name + ': loading…');
     renderMusic();
     if (needsRepack(f)) startRepack(f);
     else { mode = 'native'; video.src = URL.createObjectURL(f); }
+    renderLive();
     renderHero();
   }
 
   function pickSingle(f) {
+    forceSync = false;
     playlist = []; epIndex = -1; renderEpisodes();
     loadFile(f);
     announcePick(f.name);
   }
   function pickMany(list) {
+    forceSync = false;
     const files = [...list].filter(f => MEDIA_EXT.test(f.name) && !f.name.startsWith('.'));
     if (!files.length) { setFileMsg('No video or music files found in that selection.', true); return sendPresence('idle'); }
     playlist = sortEpisodes(files);
@@ -1678,6 +1689,7 @@
   const mediaFor = m => m === 'yt' ? yt : m === 'web' ? (webKind === 'vimeo' ? vimeo : webVideo) : video;
   function setMode(m) {
     if (m === mode2) return;
+    forceSync = false;
     const prev = mode2;
     mode2 = m;
     for (const [id, k] of [['modeVideo', 'video'], ['modeMusic', 'music'], ['modeYt', 'yt'], ['modeWeb', 'web']]) {
@@ -1694,7 +1706,8 @@
       if (video.src && !video.paused) { suppress(); video.pause(); }
       const showVid = m === 'video' && currentFile && !isAudio(currentFile.name);
       $('stage').classList.toggle('hidden', !showVid);
-      $('vidFsRow').classList.toggle('hidden', !showVid || !document.fullscreenEnabled);
+      $('vidFsRow').classList.toggle('hidden', !showVid);
+      $('vidFullBtn').classList.toggle('hidden', !document.fullscreenEnabled);
     }
     switchMedia(mediaFor(m));
     if (m === 'yt' && !browseLoaded) loadBrowse();
@@ -1969,13 +1982,39 @@
     $('liveStage').classList.toggle('hidden', r !== 'watching');
     $('tabShareBtn').classList.toggle('hidden', r === 'sharing');
     $('tabStopBtn').classList.toggle('hidden', r !== 'sharing');
-    $('tabShareInfo').textContent = r === 'sharing' ? 'Sharing live. Switch to the other tab and press play there.' : r === 'watching' ? '' : $('tabShareInfo').textContent;
+    $('vidStreamBtn').textContent = (r === 'sharing' && share.mode === 'file') ? '⏹ Stop streaming' : `📡 Stream to ${partnerDefault()}`;
+    $('vidStreamBtn').classList.toggle('on', r === 'sharing' && share.mode === 'file');
+    $('tabShareInfo').textContent = (r === 'sharing' && share.mode === 'tab') ? 'Sharing live. Switch to the other tab and press play there.' : r === 'watching' ? '' : $('tabShareInfo').textContent;
     $('tabShareInfo').className = 'small';
     if (r !== 'watching') { liveVideo.srcObject = null; $('liveTap').classList.remove('show'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
     renderHero();
   }
   share.addEventListener('change', renderLive);
-  share.addEventListener('trouble', e => { $('tabShareInfo').textContent = e.detail + ' Try again, or both join the same Wi-Fi.'; $('tabShareInfo').className = 'small warn'; });
+  share.addEventListener('trouble', e => {
+    const msg = e.detail + ' Try same Wi-Fi, or both pick your own copy.';
+    $('tabShareInfo').textContent = msg; $('tabShareInfo').className = 'small warn';
+    toast(msg);
+  });
+  $('vidStreamBtn').onclick = async () => {
+    if (share.role === 'sharing' && share.mode === 'file') { share.stop(); return; }
+    if (!link) return toast('Connect together first.');
+    if (!currentFile || isAudio(currentFile.name)) return toast('Pick a video file first.');
+    const captureFn = video.captureStream || video.mozCaptureStream;
+    if (!captureFn) return toast('Direct file streaming is not supported in this browser (both can pick their own copy instead).');
+    try {
+      video.muted = false;
+      unlocked = true;
+      await video.play();
+      const stream = captureFn.call(video, 30);
+      if (!stream.getTracks().length) await new Promise(r => setTimeout(r, 200));
+      if (!stream.getVideoTracks().length) throw new Error('Could not capture frames from this video.');
+      const r = await share.startStream(stream, { mode: 'file', stopTracks: true });
+      toast(r.audio ? `Streaming video to ${partnerDefault()} ♥` : `Streaming video (no audio track detected)`);
+    } catch (e) {
+      log('file stream err', e.message || e);
+      toast(e.message || 'Could not stream this video file.');
+    }
+  };
   share.addEventListener('stream', async e => {
     if (liveVideo.srcObject === e.detail) return;
     setMode('web');
@@ -2152,6 +2191,7 @@
   }
   const phrase = (subject, d) => `${subject} ${d.verbing} ${d.what}`.trim();
   function sameVideo(a, b) {
+    if (forceSync) return true;
     if (isStreamName(a) || isStreamName(b)) return a === b;
     const ta = parseTitle(a), tb = parseTitle(b);
     if (ta.kind === 'series' && tb.kind === 'series') return ta.season === tb.season && ta.episode === tb.episode;
@@ -2179,7 +2219,14 @@
       );
     }
     if (share.role === 'watching') return setHero(`Live from ${partnerName} 🖥`, `Watching ${partnerName}'s screen`, share.remoteAudio ? 'With sound.' : 'No sound — ask them to tick "Share tab audio".', { warn: !share.remoteAudio });
-    if (share.role === 'sharing') return setHero('Sharing live 🖥', `${partnerName} sees your tab`, share.local && share.local.getAudioTracks().length ? 'With sound. Control play & pause on that tab.' : 'No audio shared — tick "Share tab audio" for sound.', { warn: !(share.local && share.local.getAudioTracks().length) });
+    if (share.role === 'sharing') return setHero(
+      share.mode === 'file' ? 'Streaming video 📡' : 'Sharing live 🖥',
+      share.mode === 'file' ? `${partnerName} is watching your video` : `${partnerName} sees your tab`,
+      share.mode === 'file'
+        ? 'Control play, pause & seek on your video player below.'
+        : (share.local && share.local.getAudioTracks().length ? 'With sound. Control play & pause on that tab.' : 'No audio shared — tick "Share tab audio" for sound.'),
+      { warn: share.mode !== 'file' && !(share.local && share.local.getAudioTracks().length) }
+    );
 
     const partner = focus();
     const pName = partner.name || partnerName;
@@ -2206,11 +2253,16 @@
       return setHero(phrase(`${pName} is`, d), d.title, d.sub + ` · Pick your copy to sync.`, { button: audio ? '🎵 Pick my copy' : '📂 Pick my copy', action: () => pickMyCopy(audio) });
     }
     if (!sameVideo(mine, partner.file.name)) {
+      const bothFiles = !isStreamName(mine) && !isStreamName(partner.file.name);
       return setHero(
         phrase(`${pName} is`, d),
         d.title,
         `${d.sub} · You're on ${nice(mine, mineTitle)}.`,
-        { warn: true, button: isStreamName(partner.file.name) ? `Switch to ${pName}'s pick` : '' }
+        {
+          warn: true,
+          button: isStreamName(partner.file.name) ? `Switch to ${pName}'s pick` : (bothFiles ? 'Sync anyway' : ''),
+          action: bothFiles ? () => { forceSync = true; if (link) { link.send({ type: 'sync-force' }); sendState('sync'); link.send({ type: 'need-state' }); } renderHero(); } : null,
+        }
       );
     }
     let sub = d.sub;
@@ -2278,7 +2330,7 @@
     showTap(false);
     suppress(800);
     const el = media === webVideo ? webVideo : video;
-    try { await el.play(); if (!pendingState || pendingState.paused) el.pause(); unlocked = true; } catch (e) { log('unlock failed', e.name); }
+    try { await el.play(); if (pendingState && pendingState.paused) el.pause(); unlocked = true; } catch (e) { log('unlock failed', e.name); }
     if (pendingState) { const p = pendingState; pendingState = null; applyState(p); }
     else if (link) link.send({ type: 'need-state' });
   }));
