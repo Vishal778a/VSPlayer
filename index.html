@@ -926,6 +926,7 @@
     clearTimeout(autoVoiceTimer);
     autoVoiceTried = false;
     camNeedsTap = false;
+    manualCam = false;
     if (relayGuest) { relayGuest.close(); relayGuest = null; }
     link = null; peers.clear();
     stopClockSync();
@@ -1072,6 +1073,7 @@
     clearTimeout(autoVoiceTimer);
     autoVoiceTried = false;
     camNeedsTap = false;
+    manualCam = false;
     if (relayGuest) { relayGuest.close(); relayGuest = null; }
     if (peer) { try { peer.destroy(); } catch (_) {} peer = null; }
     rememberRoom(code, false);
@@ -1204,6 +1206,7 @@
     clearTimeout(autoVoiceTimer);
     autoVoiceTried = false;
     camNeedsTap = false;
+    manualCam = false;
     if (relayHost) { relayHost.close(); relayHost = null; }
     if (relayGuest) { relayGuest.close(); relayGuest = null; }
     joinNote = '';
@@ -1915,7 +1918,7 @@
 
   // ---------- Two-way Cam & Voice call ----------
   const camRemote = $('camRemote'), camLocal = $('camLocal'), camDock = $('camDock');
-  let camNeedsTap = false;
+  let camNeedsTap = false, manualCam = false;
   function unlockCamAudio() {
     if (!camNeedsTap || !camRemote.srcObject) return;
     camRemote.muted = false;
@@ -1923,7 +1926,7 @@
   }
   document.addEventListener('pointerdown', unlockCamAudio, { passive: true });
   function renderCam() {
-    const showDock = cam.camOn || cam.remoteState.cam;
+    const showDock = cam.remoteState.cam || manualCam;
     camDock.classList.toggle('hidden', !cam.active);
     camDock.classList.toggle('voice-only', cam.active && !showDock);
     const rs = cam.remoteState;
@@ -1969,7 +1972,7 @@
 
   async function startOrToggleCam() {
     if (!link) return toast('Connect together first.');
-    try { await cam.toggleCam(); }
+    try { await cam.toggleCam(); manualCam = cam.camOn; renderCam(); }
     catch (e) { toast(e.name === 'NotAllowedError' ? 'Allow camera & mic access in your browser.' : (e.message || 'Could not start camera.')); }
   }
   async function startOrToggleMic() {
@@ -1983,7 +1986,7 @@
   $('camMicBtn').onclick = startOrToggleMic;
   $('camFlipBtn').onclick = () => cam.flipCam().catch(() => {});
   $('camSizeBtn').onclick = () => camDock.classList.toggle('big');
-  $('camEndBtn').onclick = () => cam.stop(true);
+  $('camEndBtn').onclick = () => { manualCam = false; cam.stop(true); };
 
   // Draggable floating cam bubble (so it never covers subtitles).
   (() => {
