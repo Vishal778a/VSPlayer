@@ -621,6 +621,7 @@
         <button id="liveFull" class="ghost" type="button">⛶ Full screen</button>
         <button id="liveAsk" class="ghost" type="button">⏸ Ask to pause</button>
       </div>
+      <div class="small" id="liveInfo" style="margin-top:6px"></div>
     </section>
     <section class="card">
       <div class="small hint">Paste a direct video link (.mp4, .m3u8, or Vimeo).</div>
@@ -1415,6 +1416,7 @@
     return media.paused === la.paused;
   }
   function onLocalChange(why) {
+    if (share.role === 'sharing' && share.mode === 'file') return;
     if (applyingRemote && isEcho(why)) return;
     if (!unlocked) unlocked = true;
     isLeader = true; leaderSince = now();
@@ -1986,13 +1988,22 @@
     $('vidStreamBtn').classList.toggle('on', r === 'sharing' && share.mode === 'file');
     $('tabShareInfo').textContent = (r === 'sharing' && share.mode === 'tab') ? 'Sharing live. Switch to the other tab and press play there.' : r === 'watching' ? '' : $('tabShareInfo').textContent;
     $('tabShareInfo').className = 'small';
-    if (r !== 'watching') { liveVideo.srcObject = null; $('liveTap').classList.remove('show'); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+    if (r !== 'watching') {
+      liveVideo.srcObject = null;
+      $('liveTap').classList.remove('show');
+      $('liveInfo').textContent = '';
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    }
     renderHero();
   }
   share.addEventListener('change', renderLive);
+  share.addEventListener('ice-connected', () => {
+    if (share.role === 'watching') { $('liveInfo').textContent = ''; $('liveInfo').className = 'small'; }
+  });
   share.addEventListener('trouble', e => {
     const msg = e.detail + ' Try same Wi-Fi, or both pick your own copy.';
     $('tabShareInfo').textContent = msg; $('tabShareInfo').className = 'small warn';
+    if (share.role === 'watching') { $('liveInfo').textContent = msg; $('liveInfo').className = 'small warn'; }
     toast(msg);
   });
   $('vidStreamBtn').onclick = async () => {
@@ -2004,9 +2015,18 @@
     try {
       video.muted = false;
       unlocked = true;
+      if (video.readyState < 2) {
+        await new Promise((res, rej) => {
+          const ok = () => { cleanup(); res(); };
+          const fail = () => { cleanup(); rej(new Error('Could not load video frames.')); };
+          const cleanup = () => { video.removeEventListener('loadeddata', ok); video.removeEventListener('error', fail); };
+          video.addEventListener('loadeddata', ok, { once: true });
+          video.addEventListener('error', fail, { once: true });
+        });
+      }
       await video.play();
       const stream = captureFn.call(video, 30);
-      if (!stream.getTracks().length) await new Promise(r => setTimeout(r, 200));
+      if (!stream.getTracks().length) await new Promise(r => setTimeout(r, 250));
       if (!stream.getVideoTracks().length) throw new Error('Could not capture frames from this video.');
       const r = await share.startStream(stream, { mode: 'file', stopTracks: true });
       toast(r.audio ? `Streaming video to ${partnerDefault()} ♥` : `Streaming video (no audio track detected)`);
@@ -2020,10 +2040,15 @@
     setMode('web');
     if (!media.paused) { suppress(); media.pause(); }
     liveVideo.srcObject = e.detail;
+    $('liveInfo').textContent = `Connecting live video from ${partnerDefault()}…`;
+    $('liveInfo').className = 'small';
     renderLive();
     $('liveStage').scrollIntoView({ behavior: 'smooth', block: 'center' });
     liveVideo.muted = false;
     try { await liveVideo.play(); } catch (_) { liveVideo.muted = true; liveVideo.play().catch(() => {}); $('liveTap').classList.add('show'); }
+  });
+  liveVideo.addEventListener('playing', () => {
+    if (liveVideo.videoWidth > 0) { $('liveInfo').textContent = ''; $('liveInfo').className = 'small'; }
   });
   $('liveTapBtn').onclick = () => { liveVideo.muted = false; liveVideo.play().catch(() => {}); $('liveTap').classList.remove('show'); };
   $('liveFull').onclick = () => { const w = $('liveWrap'); if (w.requestFullscreen) w.requestFullscreen().catch(() => {}); else if (liveVideo.webkitEnterFullscreen) liveVideo.webkitEnterFullscreen(); };

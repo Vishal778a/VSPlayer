@@ -28,10 +28,23 @@
     _emit(type, detail) { this.dispatchEvent(new CustomEvent(type, { detail })); }
     _newPc(id) {
       const pc = new RTCPeerConnection({ iceServers: getIce() });
+      let connected = false;
+      let iceTimer = setTimeout(() => {
+        if (!connected && pc.connectionState !== 'closed') {
+          this._emit('trouble', "Live video couldn't get through directly (mobile data/firewall)");
+        }
+      }, 8000);
       pc.onicecandidate = e => { if (e.candidate) this.send({ type: 'rtc', c: e.candidate.toJSON(), to: id }); };
+      pc.oniceconnectionstatechange = () => {
+        const s = pc.iceConnectionState;
+        if (s === 'connected' || s === 'completed') { connected = true; clearTimeout(iceTimer); this._emit('ice-connected'); }
+        else if (s === 'failed') { clearTimeout(iceTimer); this._emit('trouble', "The live picture couldn't get through" + (this.role === 'watching' ? '.' : ' to partner.')); }
+      };
       pc.onconnectionstatechange = () => {
         this._emit('state', pc.connectionState);
-        if (pc.connectionState === 'failed') this._emit('trouble', "The live picture couldn't get through" + (this.role === 'watching' ? '.' : ' to someone.'));
+        if (pc.connectionState === 'connected') { connected = true; clearTimeout(iceTimer); this._emit('ice-connected'); }
+        else if (pc.connectionState === 'failed') { clearTimeout(iceTimer); this._emit('trouble', "The live picture couldn't get through" + (this.role === 'watching' ? '.' : ' to someone.')); }
+        else if (pc.connectionState === 'closed') clearTimeout(iceTimer);
       };
       return pc;
     }
@@ -100,7 +113,8 @@
         this.role = 'watching'; this.remoteFrom = id; this.remoteAudio = !!m.audio;
         const pc = this.pc = this._newPc(id);
         pc.ontrack = e => {
-          const stream = e.streams[0] || new MediaStream([e.track]);
+          const stream = e.streams[0] || this.remote || new MediaStream();
+          if (!stream.getTracks().includes(e.track)) stream.addTrack(e.track);
           if (this.remote === stream) return;
           this.remote = stream;
           this._emit('stream', this.remote);
