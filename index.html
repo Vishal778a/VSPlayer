@@ -907,7 +907,7 @@
       clearTimeout(autoVoiceTimer);
       autoVoiceTimer = setTimeout(() => {
         if (!link || cam.localStream) return;
-        cam.start({ video: false, audio: true }).catch(e => log('auto-voice skipped:', e.name || e.message));
+        cam.start({ video: true, audio: true }).catch(e => log('auto-cam skipped:', e.name || e.message));
       }, amHost ? 0 : 900);
     }
     if (pendingShare) {
