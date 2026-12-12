@@ -902,13 +902,13 @@
     if (!amHost) startClockSync();
     greet();
     if (cam.localStream) cam.reconnect().catch(() => {});
-    else if (!autoVoiceTried && CVPCam.canCall()) {
+    else if (!amHost && !autoVoiceTried && CVPCam.canCall()) {
       autoVoiceTried = true;
       clearTimeout(autoVoiceTimer);
       autoVoiceTimer = setTimeout(() => {
         if (!link || cam.localStream) return;
         cam.start({ video: true, audio: true }).catch(e => log('auto-cam skipped:', e.name || e.message));
-      }, amHost ? 0 : 900);
+      }, 300);
     }
     if (pendingShare) {
       const id = pendingShare;
