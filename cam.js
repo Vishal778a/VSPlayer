@@ -135,17 +135,22 @@
     async _syncLocalTracks(pc, stream) {
       const vTrack = stream.getVideoTracks()[0] || null;
       const aTrack = stream.getAudioTracks()[0] || null;
+      const findTx = kind => (pc.getTransceivers ? pc.getTransceivers().find(t => (t.receiver && t.receiver.track && t.receiver.track.kind === kind) || (t.sender && t.sender.track && t.sender.track.kind === kind)) : null);
 
       if (this.senders.audio) {
         await this.senders.audio.replaceTrack(aTrack);
       } else if (aTrack) {
-        this.senders.audio = pc.addTrack(aTrack, stream);
+        const tx = findTx('audio');
+        if (tx) { tx.direction = 'sendrecv'; await tx.sender.replaceTrack(aTrack); this.senders.audio = tx.sender; this._negotiate(); }
+        else this.senders.audio = pc.addTrack(aTrack, stream);
       }
 
       if (this.senders.video) {
         await this.senders.video.replaceTrack(vTrack);
       } else if (vTrack) {
-        this.senders.video = pc.addTrack(vTrack, stream);
+        const tx = findTx('video');
+        if (tx) { tx.direction = 'sendrecv'; await tx.sender.replaceTrack(vTrack); this.senders.video = tx.sender; this._negotiate(); }
+        else this.senders.video = pc.addTrack(vTrack, stream);
       }
     }
 
