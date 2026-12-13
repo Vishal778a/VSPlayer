@@ -13,6 +13,10 @@
 </script>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="VS Player">
 <title>VS Player · Vishal &amp; Shristi</title>
 <style>
   /* Warm couple palette: light rose-alabaster by default, velvet cinema dark with one tap. */
@@ -412,6 +416,8 @@
     .pill #statusText { display:none; }
     .pill { padding:8px 10px; }
     .icon-pill { width:34px; height:34px; min-height:34px; font-size:.92rem; }
+    #installBtn { min-height:34px; padding:6px 10px; font-size:.84rem; }
+    #installBtn .install-label { display:none; }
   }
 </style>
 </head>
@@ -427,6 +433,7 @@
     </div>
     <div class="top-right">
       <div class="pill" id="statusPill"><span class="dot" id="dot"></span><span id="statusText">Not connected</span></div>
+      <button id="installBtn" class="ghost sm hidden" type="button" aria-label="Install VS Player app" title="Install app"><span aria-hidden="true">📲</span><span class="install-label"> Install</span></button>
       <button id="tourHelp" class="icon-pill" type="button" aria-label="Quick guide" title="Quick guide">?</button>
       <button id="themeBtn" class="icon-pill" type="button" aria-label="Switch to dark mode" title="Switch to dark mode">🌙</button>
     </div>
@@ -2452,7 +2459,48 @@
       setTimeout(() => { setMode('yt'); openYouTube(shared); }, 0);
     }
   }
-  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  // ---------- PWA installability & service worker ----------
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
+  {
+    const installBtn = $('installBtn');
+    const isStandalone = () => window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    let deferredInstall = null;
+    const syncInstallBtn = () => {
+      if (!installBtn) return;
+      const show = !isStandalone() && (!!deferredInstall || (isIos && !/CriOS|FxiOS/i.test(navigator.userAgent)));
+      installBtn.classList.toggle('hidden', !show);
+    };
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredInstall = e;
+      syncInstallBtn();
+    });
+    window.addEventListener('appinstalled', () => {
+      deferredInstall = null;
+      syncInstallBtn();
+      toast('VS Player installed ♥');
+    });
+    if (installBtn) {
+      installBtn.onclick = async () => {
+        if (deferredInstall) {
+          const promptEv = deferredInstall;
+          deferredInstall = null;
+          syncInstallBtn();
+          try {
+            await promptEv.prompt();
+            const choice = await promptEv.userChoice;
+            if (choice && choice.outcome !== 'accepted') toast('You can install anytime from your browser menu');
+          } catch (_) {}
+        } else if (isIos) {
+          toast('In Safari, tap Share (□↑) → Add to Home Screen');
+        }
+      };
+    }
+    syncInstallBtn();
+  }
 
   // ---------- room UI & invite ----------
   $('createBtn').onclick = () => hostRoom(makeCode(), 0, typedPass());
